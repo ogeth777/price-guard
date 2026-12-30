@@ -39,9 +39,10 @@ The current Price Guard and consumer creation transactions were checked on Stell
 ### Real invocation evidence
 
 - [Current Price Guard `guard_btc()` invocation](https://stellar.expert/explorer/testnet/tx/3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc): **Successful**, ledger `6529986`, returned `Safe` with feed-reported Chainlink decimals.
-- [Current LendingGuard `safe_median_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee): **Successful**, ledger `6529990`, returned median `4975239054308` after report validation.
+- [Current LendingGuard `safe_median()` invocation](https://stellar.expert/explorer/testnet/tx/fb4a2450342211af205bae34e26d78da62da2037db718c776682dcad0f39a301): **Successful**, ledger `6530090`, returned median `4984090423439` after report validation through the default Price Guard entrypoint.
+- [Current LendingGuard `safe_median_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee): **Successful**, ledger `6529990`, returned median `4975239054308` after report validation through the explicit-oracle entrypoint.
 
-These are separate real submitted Testnet transactions. The dashboard itself still uses RPC simulation and does not submit transactions. Current machine-readable snapshots are in [`demo/onchain-guard-hardened.json`](demo/onchain-guard-hardened.json) and [`demo/onchain-lending-guard-hardened.json`](demo/onchain-lending-guard-hardened.json); earlier snapshots remain in the same directory.
+These are separate real submitted Testnet transactions. The dashboard itself still uses RPC simulation and does not submit transactions. Current machine-readable snapshots are in [`demo/onchain-guard-hardened.json`](demo/onchain-guard-hardened.json), [`demo/onchain-lending-guard-default-hardened.json`](demo/onchain-lending-guard-default-hardened.json), and [`demo/onchain-lending-guard-hardened.json`](demo/onchain-lending-guard-hardened.json); earlier snapshots remain in the same directory.
 
 The included Node server simulates `guard_btc()` through Stellar RPC. Simulation is read-only: it does not require a wallet, signature, or transaction fee.
 
@@ -202,7 +203,7 @@ The contract returns:
 
 A non-safe status is a deliberate protection result, not a hidden failure. The dashboard displays the underlying quotes so judges can verify the calculation.
 
-`LendingGuard.safe_median(price_guard)` calls the default report entrypoint on-chain. `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` calls the configurable entrypoint with explicit oracle contracts. Both return `median_price` only when `status == Safe`; `Stale`, `Dispersion`, and `Invalid` return `UnsafePrice`, giving a DeFi consumer a simple blocking primitive.
+`LendingGuard.safe_median(price_guard)` calls the default report entrypoint on-chain. `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` calls the configurable entrypoint with explicit oracle contracts. Both validate the report and return `median_price` only for a valid, fresh `Safe` report; `Stale`, `Dispersion`, and `Invalid` return `UnsafePrice`, and malformed Safe reports return `InvalidReport`, giving a DeFi consumer a simple blocking primitive.
 
 ## MVP limitations and security notes
 

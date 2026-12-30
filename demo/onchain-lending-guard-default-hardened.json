@@ -1,0 +1,17 @@
+{
+  "network": "testnet",
+  "function": "safe_median",
+  "consumer_contract_id": "CCVFM4YSIHVBH5ZXE4CZSTPF6HACGF2LLRIAREX6HUYS2ZSB2J23JAV2",
+  "price_guard_contract_id": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
+  "wasm_hash": "afaaee65ba7b669b8c7c174f3933f86c6fb4bcd2716f780cb58cda76137006eb",
+  "wasm_upload_transaction_hash": "60e08f66af33dd6a37054a44428b39faf17b7d5f1594f3669d78f8afd0c10b03",
+  "contract_creation_transaction_hash": "8e4fed9a891d5767ca23093d34512071028210da4d412da154653d32b329517b",
+  "transaction_hash": "fb4a2450342211af205bae34e26d78da62da2037db718c776682dcad0f39a301",
+  "explorer_url": "https://stellar.expert/explorer/testnet/tx/fb4a2450342211af205bae34e26d78da62da2037db718c776682dcad0f39a301",
+  "status": "Successful",
+  "ledger": 6530090,
+  "processed_at_utc": "2026-12-30T23:41:52Z",
+  "result_median_price": "4984090423439",
+  "validation": "Consumer validated report structure, median/min/max, deviation, ledger timestamp and freshness before returning the median through the default Price Guard entrypoint.",
+  "note": "Real submitted Testnet transaction verified on Stellar Expert. Distinct from the dashboard RPC simulation."
+}

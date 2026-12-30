@@ -116,7 +116,10 @@ Real invocation transactions, also checked on Stellar Expert:
 Current hardened Price Guard guard_btc() invocation — Successful, ledger 6529986, returned Safe with feed-reported Chainlink decimals:
 3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc
 
-Current hardened LendingGuard safe_median_with_oracles() invocation — Successful, ledger 6529990, returned median 4975239054308 after report validation:
+Current hardened LendingGuard safe_median() invocation — Successful, ledger 6530090, returned median 4984090423439 after report validation through the default Price Guard entrypoint:
+fb4a2450342211af205bae34e26d78da62da2037db718c776682dcad0f39a301
+
+Current hardened LendingGuard safe_median_with_oracles() invocation — Successful, ledger 6529990, returned median 4975239054308 after report validation through the explicit-oracle entrypoint:
 267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee
 ```
 

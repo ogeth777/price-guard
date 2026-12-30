@@ -41,6 +41,7 @@ The project focuses on a narrow, verifiable workflow:
 - Current hardened LendingGuard consumer contract: `CCVFM4YSIHVBH5ZXE4CZSTPF6HACGF2LLRIAREX6HUYS2ZSB2J23JAV2`
 - Network: Stellar Testnet
 - Real Price Guard invocation: [transaction `3786ce9b…b5cc`](https://stellar.expert/explorer/testnet/tx/3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc), Successful in ledger `6529986`, returned `Safe`
+- Real LendingGuard `safe_median()` invocation: [transaction `fb4a2450…a301`](https://stellar.expert/explorer/testnet/tx/fb4a2450342211af205bae34e26d78da62da2037db718c776682dcad0f39a301), Successful in ledger `6530090`, returned median `4984090423439`
 - Real LendingGuard `safe_median_with_oracles()` invocation: [transaction `267e5167…4ee`](https://stellar.expert/explorer/testnet/tx/267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee), Successful in ledger `6529990`, returned median `4975239054308`
 - Functions: `guard_btc()`, `guard_btc_with_oracles(...)`, `safe_median(price_guard)`, and `safe_median_with_oracles(...)`
 - Price Guard upload transaction: `838321b912f95a573996967742893d82535c4566b29e3bf896f2fdf667d4fb33`
