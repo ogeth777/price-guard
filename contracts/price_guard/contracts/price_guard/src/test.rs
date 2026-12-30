@@ -14,13 +14,19 @@ fn quote(env: &Env, provider: &str, price: i128, timestamp: u64) -> PriceQuote {
 
 #[test]
 fn median_handles_all_permutations_and_duplicates() {
-    let values = [1i128, 2, 3];
-    for a in values {
-        for b in values {
-            for c in values {
-                assert_eq!(median3(a, b, c), 2);
-            }
-        }
+    for (a, b, c) in [
+        (1i128, 2, 3),
+        (1, 3, 2),
+        (2, 1, 3),
+        (2, 3, 1),
+        (3, 1, 2),
+        (3, 2, 1),
+    ] {
+        assert_eq!(median3(a, b, c), 2);
+    }
+
+    for value in [1i128, 2, 3] {
+        assert_eq!(median3(value, value, value), value);
     }
     assert_eq!(median3(2, 2, 1), 2);
     assert_eq!(median3(1, 1, 2), 1);
