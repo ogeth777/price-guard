@@ -33,7 +33,14 @@ The project is deliberately scoped as a working MVP rather than an unfinished mo
 - **Consumer creation transaction:** [`be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc`](https://stellar.expert/explorer/testnet/tx/be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc)
 - **Consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS)
 
-Both contract creation transactions above were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6513289` and LendingGuard in ledger `6513893`. The dashboard's guard and consumer reads are RPC simulations, not submitted transactions.
+Both contract creation transactions above were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6513289` and LendingGuard in ledger `6513893`.
+
+### Real invocation evidence
+
+- [Price Guard `guard_btc()` invocation](https://stellar.expert/explorer/testnet/tx/19edd18edede0332dca5450b4918790e7077f8874de29951a8e398b1fb3418cf): **Successful**, ledger `6529351`, returned `Safe`.
+- [LendingGuard `safe_median()` invocation](https://stellar.expert/explorer/testnet/tx/ad6063894d06a6a1abbd130a0d57a6ba9052d9cff14363085d86ba661c70793b): **Successful**, ledger `6529357`, returned median `4966904002341`.
+
+These are separate real submitted Testnet transactions. The dashboard itself still uses RPC simulation and does not submit transactions. Machine-readable snapshots are in [`demo/onchain-guard.json`](demo/onchain-guard.json) and [`demo/onchain-lending-guard.json`](demo/onchain-lending-guard.json).
 
 The included Node server simulates `guard_btc()` through Stellar RPC. Simulation is read-only: it does not require a wallet, signature, or transaction fee.
 

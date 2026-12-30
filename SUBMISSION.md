@@ -40,6 +40,8 @@ The project focuses on a narrow, verifiable workflow:
 - Price Guard contract: `CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY`
 - LendingGuard consumer contract: `CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS`
 - Network: Stellar Testnet
+- Real Price Guard invocation: [transaction `19edd18e…18cf`](https://stellar.expert/explorer/testnet/tx/19edd18edede0332dca5450b4918790e7077f8874de29951a8e398b1fb3418cf), Successful, returned `Safe`
+- Real LendingGuard invocation: [transaction `ad606389…93b`](https://stellar.expert/explorer/testnet/tx/ad6063894d06a6a1abbd130a0d57a6ba9052d9cff14363085d86ba661c70793b), Successful, returned median `4966904002341`
 - Functions: `guard_btc()` and `safe_median(price_guard)`
 - Price Guard upload transaction: `0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816`
 - Price Guard creation transaction: `70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0`
@@ -62,7 +64,7 @@ The project focuses on a narrow, verifiable workflow:
 “It then checks dispersion and timestamp freshness. If a feed is stale or an outlier appears, the report says Stale or Dispersion instead of hiding the problem.”
 
 **40–50 seconds — verification**  
-“Open the dashboard and inspect the three quotes and the deployed Soroban contract ID. The demo uses RPC simulation, so no wallet or real funds are needed.”
+“Open the dashboard and inspect the three quotes and the deployed Soroban contract ID. The dashboard uses RPC simulation; separate real Testnet invocation transactions for both contracts are listed in Judge verification.”
 
 **50–60 seconds — scope**  
 “This is a focused Testnet MVP with unit tests and a configurable aggregation entrypoint. The next step is a protocol-specific risk policy and mainnet configuration.”
@@ -70,7 +72,7 @@ The project focuses on a narrow, verifiable workflow:
 ## Honest risks
 
 - Public Testnet oracle deployments can be delayed or unavailable.
-- The dashboard and demo use RPC simulation; they do not submit on-chain transactions. LendingGuard is deployed consumer code, but its demo result is simulated.
+- The dashboard and demo use RPC simulation; they do not submit on-chain transactions. Separate real invocation transactions for both contracts are listed under **Judge verification**. LendingGuard is deployed consumer code, but its dashboard demo result is simulated.
 - LendingGuard calls the default `guard_btc()` entrypoint and does not expose alternate oracle configuration through `guard_btc_with_oracles()`.
 - The 2-hour freshness threshold is a Testnet MVP setting, not a production risk recommendation.
 - The initial feed is BTC/USD; other assets require their own feed configuration.

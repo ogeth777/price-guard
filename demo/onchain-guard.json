@@ -1,0 +1,24 @@
+{
+  "network": "testnet",
+  "function": "guard_btc",
+  "contract_id": "CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY",
+  "transaction_hash": "19edd18edede0332dca5450b4918790e7077f8874de29951a8e398b1fb3418cf",
+  "explorer_url": "https://stellar.expert/explorer/testnet/tx/19edd18edede0332dca5450b4918790e7077f8874de29951a8e398b1fb3418cf",
+  "status": "Successful",
+  "ledger": 6529351,
+  "processed_at_utc": "2026-12-30T22:40:17Z",
+  "result": {
+    "asset": "BTC",
+    "status": "Safe",
+    "checked_at": "1798670417",
+    "median_price": "4956170000000",
+    "min_price": "4955651055519",
+    "max_price": "4973185816145",
+    "deviation_bps": 35,
+    "max_deviation_bps": 100,
+    "max_age_seconds": 7200,
+    "oldest_timestamp": 1798668674,
+    "newest_timestamp": 1798670100
+  },
+  "note": "Real submitted Testnet transaction verified on Stellar Expert; distinct from the dashboard RPC simulation."
+}

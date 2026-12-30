@@ -62,7 +62,7 @@ The contract returns an explicit Safe, Stale, Dispersion or Invalid report. Pric
 
 LendingGuard is an on-chain consumer example. Its safe_median() function calls Price Guard directly and returns the median only when the report is Safe. Stale, Dispersion and Invalid reports return UnsafePrice, giving a lending or trading protocol a simple blocking primitive.
 
-The included dashboard calls the deployed contract through Stellar RPC simulation. Judges can inspect the live report at https://price-guard-dashboard.vercel.app without a wallet, signature or real funds. The repository also includes a captioned demo video, real RPC snapshots and GitHub Actions CI.
+The included dashboard calls the deployed contract through Stellar RPC simulation. Judges can inspect the live report at https://price-guard-dashboard.vercel.app without a wallet, signature or real funds. The repository also includes a captioned demo video, RPC snapshots, real invocation transactions for both contracts, and GitHub Actions CI.
 
 MVP scope: Stellar Testnet, BTC/USD, a 1% dispersion threshold and a 2-hour Testnet freshness threshold. Public Testnet oracle feeds can be delayed; a stale result is intentionally displayed rather than hidden.
 ```
@@ -109,6 +109,18 @@ be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc
 ```
 
 Both creation transactions were checked on Stellar Expert and are Successful: Price Guard ledger `6513289`, LendingGuard ledger `6513893`.
+
+Real invocation transactions, also checked on Stellar Expert:
+
+```text
+Price Guard guard_btc() invocation — Successful, ledger 6529351, returned Safe:
+19edd18edede0332dca5450b4918790e7077f8874de29951a8e398b1fb3418cf
+
+LendingGuard safe_median() invocation — Successful, ledger 6529357, returned median 4966904002341:
+ad6063894d06a6a1abbd130a0d57a6ba9052d9cff14363085d86ba661c70793b
+```
+
+The dashboard itself uses RPC simulation and does not submit transactions; the invocation transactions above are separate real Testnet transactions.
 
 ## How to run
 

@@ -1,0 +1,13 @@
+{
+  "network": "testnet",
+  "function": "safe_median",
+  "consumer_contract_id": "CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS",
+  "price_guard_contract_id": "CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY",
+  "transaction_hash": "ad6063894d06a6a1abbd130a0d57a6ba9052d9cff14363085d86ba661c70793b",
+  "explorer_url": "https://stellar.expert/explorer/testnet/tx/ad6063894d06a6a1abbd130a0d57a6ba9052d9cff14363085d86ba661c70793b",
+  "status": "Successful",
+  "ledger": 6529357,
+  "processed_at_utc": "2026-12-30T22:40:47Z",
+  "result_median_price": "4966904002341",
+  "note": "Real submitted Testnet transaction verified on Stellar Expert; the consumer returned the median because the report was Safe."
+}
