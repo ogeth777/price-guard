@@ -25,9 +25,11 @@ jobs:
           CARGO_PROFILE_TEST_DEBUG: 0
           CARGO_BUILD_JOBS: 2
         run: cargo test --workspace
+      - name: Install Stellar CLI
+        uses: stellar/stellar-cli@v30.1.0
       - name: Build Wasm contracts
         working-directory: contracts/price_guard
-        run: cargo build --workspace --release --target wasm32v1-none
+        run: stellar contract build
 
   dashboard:
     name: Dashboard
