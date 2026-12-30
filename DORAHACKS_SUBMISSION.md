@@ -1,6 +1,6 @@
 # Price Guard — DoraHacks submission (English)
 
-Copy the sections below into the corresponding DoraHacks fields. Replace only the bracketed placeholder with your own name or team name.
+Copy the sections below into the corresponding DoraHacks fields. The author uses the public GitHub handle `ogeth777`; the project is solo.
 
 ## Project name
 
@@ -32,12 +32,18 @@ https://github.com/ogeth777/price-guard
 https://github.com/ogeth777/price-guard/blob/main/demo/price-guard-demo.mp4
 ```
 
-The 30-second captioned video includes real `Safe` and `Stale` Testnet snapshots and the on-chain `LendingGuard` blocking example.
+The 30-second captioned video includes real `Safe` and `Stale` Testnet snapshots and the on-chain `LendingGuard` blocking example. If DoraHacks requests a video upload, upload `demo/price-guard-demo.mp4` from the repository.
+
+## Live demo URL (optional)
+
+```text
+No public demo URL. Run npm install && npm start in the repository to open the local dashboard. The dashboard also exposes GET /api/lending-guard for the on-chain consumer check.
+```
 
 ## Team / author
 
 ```text
-[YOUR_NAME_OR_TEAM_NAME]
+ogeth777
 Solo project
 ```
 
@@ -113,7 +119,8 @@ cargo test --workspace
 stellar contract build
 ```
 
-CI runs Rust tests, Wasm builds and dashboard syntax checks through GitHub Actions.
+CI runs Rust tests, Wasm builds and dashboard syntax checks through GitHub Actions:
+https://github.com/ogeth777/price-guard/actions/workflows/ci.yml
 
 ## MVP limitations
 
