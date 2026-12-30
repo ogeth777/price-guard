@@ -1,0 +1,107 @@
+#![cfg(test)]
+
+use super::*;
+use soroban_sdk::{vec, Env, Symbol};
+
+fn quote(env: &Env, provider: &str, price: i128, timestamp: u64) -> PriceQuote {
+    PriceQuote {
+        provider: Symbol::new(env, provider),
+        price,
+        timestamp,
+        source_decimals: OUTPUT_DECIMALS,
+    }
+}
+
+#[test]
+fn median_handles_all_permutations_and_duplicates() {
+    let values = [1i128, 2, 3];
+    for a in values {
+        for b in values {
+            for c in values {
+                assert_eq!(median3(a, b, c), 2);
+            }
+        }
+    }
+    assert_eq!(median3(2, 2, 1), 2);
+    assert_eq!(median3(1, 1, 2), 1);
+    assert_eq!(median3(2, 1, 1), 1);
+}
+
+#[test]
+fn rescales_oracle_precisions_without_losing_integer_precision() {
+    assert_eq!(
+        rescale(4_802_915_955_923_434_081, 14, 8),
+        Some(4_802_915_955_923)
+    );
+    assert_eq!(
+        rescale(47_943_510_780_639_960_000_000, 18, 8),
+        Some(4_794_351_078_063)
+    );
+    assert_eq!(rescale(4_812_664_000_000, 8, 8), Some(4_812_664_000_000));
+    assert_eq!(rescale(12, 2, 4), Some(1_200));
+}
+
+#[test]
+fn accepts_fresh_aligned_prices() {
+    let env = Env::default();
+    let now = 1_800_000_000;
+    let quotes = vec![
+        &env,
+        quote(&env, "Reflector", 4_800_000_000, now - 60),
+        quote(&env, "Chainlink", 4_810_000_000, now - 120),
+        quote(&env, "RedStone", 4_790_000_000, now - 180),
+    ];
+
+    let report = evaluate_quotes(&env, quotes, now, 100, 7_200);
+    assert_eq!(report.status, GuardStatus::Safe);
+    assert_eq!(report.median_price, 4_800_000_000);
+    assert_eq!(report.min_price, 4_790_000_000);
+    assert_eq!(report.max_price, 4_810_000_000);
+    assert_eq!(report.deviation_bps, 41);
+}
+
+#[test]
+fn rejects_stale_prices() {
+    let env = Env::default();
+    let now = 1_800_000_000;
+    let quotes = vec![
+        &env,
+        quote(&env, "Reflector", 4_800_000_000, now - 60),
+        quote(&env, "Chainlink", 4_800_000_000, now - 7_201),
+        quote(&env, "RedStone", 4_800_000_000, now - 120),
+    ];
+
+    let report = evaluate_quotes(&env, quotes, now, 100, 7_200);
+    assert_eq!(report.status, GuardStatus::Stale);
+}
+
+#[test]
+fn rejects_excessive_price_dispersion() {
+    let env = Env::default();
+    let now = 1_800_000_000;
+    let quotes = vec![
+        &env,
+        quote(&env, "Reflector", 4_800_000_000, now - 60),
+        quote(&env, "Chainlink", 4_900_000_000, now - 120),
+        quote(&env, "RedStone", 4_700_000_000, now - 180),
+    ];
+
+    let report = evaluate_quotes(&env, quotes, now, 100, 7_200);
+    assert_eq!(report.status, GuardStatus::Dispersion);
+    assert!(report.deviation_bps > 100);
+}
+
+#[test]
+fn rejects_non_positive_prices() {
+    let env = Env::default();
+    let now = 1_800_000_000;
+    let quotes = vec![
+        &env,
+        quote(&env, "Reflector", 0, now - 60),
+        quote(&env, "Chainlink", 4_800_000_000, now - 120),
+        quote(&env, "RedStone", 4_800_000_000, now - 180),
+    ];
+
+    let report = evaluate_quotes(&env, quotes, now, 100, 7_200);
+    assert_eq!(report.status, GuardStatus::Invalid);
+}

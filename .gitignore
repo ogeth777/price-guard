@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+contracts/price_guard/target/
+**/.cargo/

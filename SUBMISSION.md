@@ -1,0 +1,66 @@
+# Price Guard — submission pitch
+
+## One-liner
+
+**Price Guard is a read-only Soroban contract that combines Reflector, Chainlink and RedStone BTC/USD prices into a median with freshness and dispersion protection.**
+
+## DoraHacks description (copy-ready)
+
+DeFi protocols should not have to trust a single price feed. Price Guard is a small Stellar safety primitive for lending and trading integrations.
+
+The contract reads three public oracle contracts directly on Stellar Testnet:
+
+- Reflector SEP-40 price feed
+- Chainlink Data Feeds BTC/USD
+- RedStone BTC/USD MultiFeed
+
+It normalizes each provider's decimal precision to 8 places, calculates the median, measures max/min dispersion in basis points, and checks the age of every quote. The result is an explicit `Safe`, `Stale`, `Dispersion`, or `Invalid` report. Prices are never supplied by the caller, and the contract does not custody or move assets.
+
+The included dashboard calls the deployed contract through Stellar RPC simulation, so judges can inspect the live report without a wallet or signature. The repository includes Rust unit tests, provider interfaces, deployment transaction hashes, and clear run instructions.
+
+**MVP scope:** Stellar Testnet, BTC/USD, 1% dispersion threshold and 2-hour Testnet freshness threshold. Public Testnet feeds can be delayed; a stale result is intentionally shown rather than hidden.
+
+## Why it matters
+
+A lending protocol can be technically correct and still make an unsafe decision if one oracle is stale or an outlier feed is accepted. Price Guard provides a reusable decision layer that another protocol can call before opening, liquidating, or valuing a position.
+
+The project focuses on a narrow, verifiable workflow:
+
+1. Read live on-chain prices from three providers.
+2. Normalize incompatible numeric formats.
+3. Apply median, dispersion and freshness rules.
+4. Return a transparent report for another contract or UI.
+
+## Judge verification
+
+- Contract: `CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY`
+- Network: Stellar Testnet
+- Function: `guard_btc()`
+- Upload transaction: `0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816`
+- Creation transaction: `70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0`
+- Dashboard: run `npm install && npm start` in the repository.
+- Tests: `cd contracts/price_guard && cargo test`
+
+## 60-second demo script
+
+**0–10 seconds — problem**  
+“DeFi protocols should not make financial decisions from one unvalidated price feed.”
+
+**10–25 seconds — product**  
+“Price Guard reads Reflector, Chainlink and RedStone directly on Stellar Testnet. The contract normalizes their different decimal formats and calculates a median.”
+
+**25–40 seconds — safety**  
+“It then checks dispersion and timestamp freshness. If a feed is stale or an outlier appears, the report says Stale or Dispersion instead of hiding the problem.”
+
+**40–50 seconds — verification**  
+“Open the dashboard and inspect the three quotes and the deployed Soroban contract ID. The demo uses RPC simulation, so no wallet or real funds are needed.”
+
+**50–60 seconds — scope**  
+“This is a focused Testnet MVP with unit tests and a provider-agnostic consumer entrypoint. The next step is a protocol-specific risk policy and mainnet configuration.”
+
+## Honest risks
+
+- Public Testnet oracle deployments can be delayed or unavailable.
+- The 2-hour freshness threshold is a Testnet MVP setting, not a production risk recommendation.
+- The initial feed is BTC/USD; other assets require their own feed configuration.
+- This is a safety primitive, not a complete DeFi protocol or a guarantee against oracle manipulation.

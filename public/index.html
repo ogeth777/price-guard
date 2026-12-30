@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Price Guard — multi-oracle BTC/USD protection on Stellar Testnet." />
+    <title>Price Guard · Stellar</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090b14;
+        --panel: rgba(20, 24, 40, 0.82);
+        --panel-solid: #141828;
+        --line: rgba(167, 180, 255, 0.16);
+        --muted: #8f99b8;
+        --text: #f3f5ff;
+        --purple: #a78bfa;
+        --cyan: #67e8f9;
+        --green: #6ee7b7;
+        --amber: #fbbf24;
+        --red: #fb7185;
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 12% -10%, rgba(124, 92, 246, 0.22), transparent 34rem),
+          radial-gradient(circle at 92% 10%, rgba(34, 211, 238, 0.10), transparent 28rem),
+          var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.5;
+      }
+      button { font: inherit; }
+      .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+      header { padding: 28px 0 12px; }
+      .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -0.02em; }
+      .logo {
+        width: 38px; height: 38px; display: grid; place-items: center;
+        border: 1px solid rgba(167, 139, 250, 0.45); border-radius: 12px;
+        background: linear-gradient(145deg, rgba(167, 139, 250, 0.25), rgba(103, 232, 249, 0.08));
+        box-shadow: 0 0 28px rgba(167, 139, 250, 0.16);
+      }
+      .brand small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+      .nav-actions { display: flex; align-items: center; gap: 10px; }
+      .network-pill, .button {
+        border: 1px solid var(--line); border-radius: 999px; padding: 8px 13px;
+        color: var(--muted); background: rgba(255, 255, 255, 0.025); font-size: 12px;
+      }
+      .network-pill::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+      .button { cursor: pointer; color: var(--text); transition: border-color 160ms, background 160ms, transform 160ms; }
+      .button:hover { border-color: rgba(167, 139, 250, 0.6); background: rgba(167, 139, 250, 0.10); transform: translateY(-1px); }
+      .button:disabled { cursor: wait; opacity: 0.55; transform: none; }
+      .hero { padding: 66px 0 38px; display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 32px; align-items: end; }
+      .eyebrow { color: var(--purple); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+      h1 { max-width: 720px; margin: 14px 0 16px; font-size: clamp(36px, 5vw, 64px); line-height: 1.04; letter-spacing: -0.055em; }
+      h1 span { color: var(--purple); }
+      .hero p { max-width: 610px; margin: 0; color: var(--muted); font-size: 16px; }
+      .hero-note { justify-self: end; max-width: 280px; padding: 16px 18px; border-left: 2px solid var(--purple); color: var(--muted); font-size: 13px; }
+      .hero-note strong { display: block; margin-bottom: 5px; color: var(--text); font-size: 14px; }
+      .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+      .card { border: 1px solid var(--line); border-radius: 20px; background: var(--panel); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+      .status-card { padding: 26px; position: relative; overflow: hidden; }
+      .status-card::after { content: ""; position: absolute; width: 240px; height: 240px; right: -100px; top: -130px; border-radius: 50%; background: rgba(167, 139, 250, 0.12); filter: blur(2px); pointer-events: none; }
+      .card-label { color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; }
+      .status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+      .status-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 999px; background: rgba(143, 153, 184, 0.10); color: var(--muted); font-size: 13px; font-weight: 700; }
+      .status-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+      .status-badge[data-status="safe"] { color: var(--green); background: rgba(110, 231, 183, 0.10); }
+      .status-badge[data-status="stale"] { color: var(--amber); background: rgba(251, 191, 36, 0.10); }
+      .status-badge[data-status="dispersion"], .status-badge[data-status="invalid"] { color: var(--red); background: rgba(251, 113, 133, 0.10); }
+      .live-label { color: var(--muted); font-size: 12px; }
+      .median { margin-top: 28px; }
+      .median-value { margin-top: 4px; font-size: clamp(34px, 5vw, 52px); font-weight: 760; letter-spacing: -0.045em; }
+      .median-caption { color: var(--muted); font-size: 13px; }
+      .criteria-card { padding: 26px; }
+      .criteria-title { margin: 0 0 20px; font-size: 17px; }
+      .criterion + .criterion { margin-top: 18px; }
+      .criterion-head { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+      .criterion-head strong { color: var(--text); font-weight: 600; text-align: right; }
+      .track { height: 6px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: rgba(255, 255, 255, 0.07); }
+      .fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, var(--purple), var(--cyan)); transition: width 400ms ease; }
+      .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 38px 0 16px; }
+      h2 { margin: 0; font-size: 21px; letter-spacing: -0.025em; }
+      .section-head span { color: var(--muted); font-size: 12px; }
+      .quote-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .quote { min-height: 174px; padding: 20px; }
+      .quote-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .provider { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+      .provider-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); }
+      .quote:nth-child(2) .provider-dot { background: var(--cyan); }
+      .quote:nth-child(3) .provider-dot { background: var(--green); }
+      .quote-age { color: var(--muted); font-size: 11px; white-space: nowrap; }
+      .quote-price { margin-top: 26px; font-size: 25px; font-weight: 720; letter-spacing: -0.035em; }
+      .quote-meta { margin-top: 8px; color: var(--muted); font-size: 12px; }
+      .quote-source { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+      .lower { margin-top: 18px; }
+      .how, .contract-card { padding: 24px; }
+      .how ol { margin: 18px 0 0; padding: 0; list-style: none; counter-reset: steps; }
+      .how li { position: relative; padding-left: 34px; color: var(--muted); font-size: 13px; }
+      .how li + li { margin-top: 15px; }
+      .how li::before { counter-increment: steps; content: counter(steps); position: absolute; left: 0; top: -1px; width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid rgba(167, 139, 250, 0.4); border-radius: 7px; color: var(--purple); font-size: 11px; }
+      .how strong { color: var(--text); font-weight: 600; }
+      .contract-card code { display: block; margin-top: 14px; padding: 12px; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 10px; background: rgba(0, 0, 0, 0.18); color: var(--cyan); font-size: 11px; }
+      .contract-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+      .contract-meta div { padding: 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.025); }
+      .contract-meta small { display: block; color: var(--muted); font-size: 11px; }
+      .contract-meta strong { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; }
+      .notice { margin: 18px 0 34px; padding: 14px 16px; border: 1px solid rgba(251, 191, 36, 0.18); border-radius: 12px; background: rgba(251, 191, 36, 0.055); color: #d9c58e; font-size: 12px; }
+      .error { display: none; margin: 0 0 18px; padding: 14px 16px; border: 1px solid rgba(251, 113, 133, 0.28); border-radius: 12px; background: rgba(251, 113, 133, 0.08); color: #fecdd3; font-size: 13px; }
+      .error.visible { display: block; }
+      footer { padding: 0 0 30px; color: var(--muted); font-size: 12px; }
+      .skeleton { color: var(--muted); }
+      @media (max-width: 800px) {
+        .hero, .grid { grid-template-columns: 1fr; }
+        .hero { padding-top: 42px; }
+        .hero-note { justify-self: start; }
+        .quote-grid { grid-template-columns: 1fr; }
+        .quote { min-height: auto; }
+      }
+      @media (max-width: 520px) {
+        .shell { width: min(100% - 24px, 1120px); }
+        .nav { align-items: flex-start; }
+        .network-pill { display: none; }
+        .status-card, .criteria-card, .how, .contract-card { padding: 20px; }
+        .contract-meta { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <nav class="nav" aria-label="Main navigation">
+          <div class="brand">
+            <div class="logo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2.8 20 6v5.7c0 4.8-3.2 8.1-8 9.5-4.8-1.4-8-4.7-8-9.5V6l8-3.2Z" stroke="#c4b5fd" stroke-width="1.5"/><path d="m8.2 12 2.3 2.3 5.3-5.3" stroke="#67e8f9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>Price Guard<small>Stellar oracle safety</small></div>
+          </div>
+          <div class="nav-actions">
+            <span class="network-pill">Stellar Testnet</span>
+            <button class="button" id="refresh" type="button">Refresh live data</button>
+          </div>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div>
+            <div class="eyebrow">Multi-oracle protection · BTC / USD</div>
+            <h1>One median.<br /><span>Three independent oracles.</span></h1>
+            <p>A read-only Soroban guard that normalizes live prices, rejects stale feeds and blocks excessive dispersion before a DeFi protocol acts on them.</p>
+          </div>
+          <aside class="hero-note"><strong>Built for Full Orbit</strong>A focused MVP with real Testnet contract calls — not a mocked price feed.</aside>
+        </section>
+
+        <div class="error" id="error" role="alert"></div>
+
+        <section class="grid" aria-label="Guard summary">
+          <article class="card status-card">
+            <div class="card-label">Aggregated BTC / USD price</div>
+            <div class="status-row">
+              <span class="status-badge skeleton" id="status" data-status="loading">Checking feeds</span>
+              <span class="live-label" id="updated">waiting for RPC</span>
+            </div>
+            <div class="median">
+              <div class="card-label">Median price</div>
+              <div class="median-value skeleton" id="median">—</div>
+              <div class="median-caption">Normalized to 8 decimal places · reported by the Soroban contract</div>
+            </div>
+          </article>
+
+          <article class="card criteria-card">
+            <h2 class="criteria-title">Guard criteria</h2>
+            <div class="criterion">
+              <div class="criterion-head"><span>Median consensus</span><strong id="median-criterion">—</strong></div>
+              <div class="track"><div class="fill" id="median-bar"></div></div>
+            </div>
+            <div class="criterion">
+              <div class="criterion-head"><span>Price dispersion</span><strong id="deviation">—</strong></div>
+              <div class="track"><div class="fill" id="deviation-bar"></div></div>
+            </div>
+            <div class="criterion">
+              <div class="criterion-head"><span>Oldest feed</span><strong id="freshness">—</strong></div>
+              <div class="track"><div class="fill" id="freshness-bar"></div></div>
+            </div>
+          </article>
+        </section>
+
+        <div class="section-head"><h2>Oracle consensus</h2><span id="quote-count">3 live sources</span></div>
+        <section class="quote-grid" id="quotes" aria-label="Oracle prices">
+          <article class="card quote skeleton"><div class="card-label">Reflector</div><div class="quote-price">—</div><div class="quote-meta">Waiting for contract simulation…</div></article>
+          <article class="card quote skeleton"><div class="card-label">Chainlink</div><div class="quote-price">—</div><div class="quote-meta">Waiting for contract simulation…</div></article>
+          <article class="card quote skeleton"><div class="card-label">RedStone</div><div class="quote-price">—</div><div class="quote-meta">Waiting for contract simulation…</div></article>
+        </section>
+
+        <section class="grid lower">
+          <article class="card how">
+            <div class="card-label">How it works</div>
+            <h2 class="criteria-title" style="margin-top: 8px">From three feeds to one safe decision</h2>
+            <ol>
+              <li><strong>Read on-chain.</strong> The contract calls Reflector, Chainlink and RedStone directly.</li>
+              <li><strong>Normalize.</strong> Different source precisions are converted to a common 8-decimal format.</li>
+              <li><strong>Guard.</strong> Median, dispersion and freshness checks return a clear Safe / Stale / Dispersion status.</li>
+            </ol>
+          </article>
+          <article class="card contract-card">
+            <div class="card-label">Verifiable deployment</div>
+            <h2 class="criteria-title" style="margin-top: 8px">Soroban contract</h2>
+            <code id="contract-id">Contract ID will appear after deployment</code>
+            <div class="contract-meta">
+              <div><small>Function</small><strong>guard_btc()</strong></div>
+              <div><small>Access</small><strong>Read-only simulation</strong></div>
+              <div><small>Network</small><strong id="network">Testnet</strong></div>
+              <div><small>Thresholds</small><strong>1% dispersion · 2h max age</strong></div>
+            </div>
+          </article>
+        </section>
+
+        <div class="notice"><strong>MVP disclosure:</strong> this demo uses Stellar Testnet and public oracle deployments. If a public feed is delayed, the contract intentionally returns <strong>Stale</strong> rather than hiding it. This is a safety primitive, not investment advice or a production-ready lending protocol. Thresholds are visible in the contract report and can be tuned for a specific market.</div>
+      </main>
+      <footer>Price Guard · Stellar Hacks: Full Orbit · Open-source MVP</footer>
+    </div>
+
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
+      let loading = false;
+
+      async function fetchJson(url) {
+        const response = await fetch(url, { cache: 'no-store' });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || `Request failed (${response.status})`);
+        return body;
+      }
+
+      function statusInfo(value) {
+        if (Array.isArray(value) && value.length === 1) value = value[0];
+        let key = typeof value === 'string' ? value : value && typeof value === 'object' ? Object.keys(value)[0] : 'loading';
+        key = String(key || 'loading').toLowerCase();
+        const labels = { safe: 'Safe to use', stale: 'Stale data blocked', dispersion: 'Dispersion blocked', invalid: 'Invalid data blocked', loading: 'Checking feeds' };
+        return { key: labels[key] ? key : 'loading', label: labels[key] || 'Checking feeds' };
+      }
+
+      function formatPrice(raw) {
+        const text = String(raw ?? '0');
+        const negative = text.startsWith('-');
+        const digits = negative ? text.slice(1) : text;
+        const padded = digits.padStart(9, '0');
+        const whole = padded.slice(0, -8) || '0';
+        const fraction = padded.slice(-8).replace(/0+$/, '');
+        const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return `${negative ? '-' : ''}$${grouped}${fraction ? `.${fraction}` : ''}`;
+      }
+
+      function ageLabel(timestamp, checkedAt) {
+        const seconds = Math.max(0, Number(checkedAt || 0) - Number(timestamp || 0));
+        if (seconds < 60) return `${seconds}s ago`;
+        if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+        return `${(seconds / 3600).toFixed(1)}h ago`;
+      }
+
+      function renderQuotes(report) {
+        const quotes = Array.isArray(report.quotes) ? report.quotes : [];
+        byId('quotes').innerHTML = quotes.map((quote) => {
+          const provider = escapeHtml(quote.provider);
+          const price = escapeHtml(formatPrice(quote.price));
+          const sourceDecimals = escapeHtml(quote.source_decimals);
+          const age = escapeHtml(ageLabel(quote.timestamp, report.checked_at));
+          return `<article class="card quote"><div class="quote-top"><span class="provider"><span class="provider-dot"></span>${provider}</span><span class="quote-age">${age}</span></div><div class="quote-price">${price}</div><div class="quote-meta">Source precision: ${sourceDecimals} decimals</div><div class="quote-source">Read directly from the provider contract on Stellar Testnet</div></article>`;
+        }).join('');
+        byId('quote-count').textContent = `${quotes.length} live sources`;
+      }
+
+      function render(data) {
+        const report = data.report;
+        const status = statusInfo(report.status);
+        const statusElement = byId('status');
+        statusElement.textContent = status.label;
+        statusElement.dataset.status = status.key;
+        statusElement.classList.remove('skeleton');
+        byId('median').textContent = formatPrice(report.median_price);
+        byId('median').classList.remove('skeleton');
+        byId('median-criterion').textContent = formatPrice(report.median_price);
+        byId('median-bar').style.width = '100%';
+        const deviation = Number(report.deviation_bps || 0) / 100;
+        byId('deviation').textContent = `${deviation.toFixed(2)}% / 1.00% limit`;
+        byId('deviation-bar').style.width = `${Math.min(100, deviation * 100)}%`;
+        const oldestAge = Math.max(0, Number(report.checked_at || 0) - Number(report.oldest_timestamp || 0));
+        byId('freshness').textContent = `${(oldestAge / 60).toFixed(1)}m / 120m limit`;
+        byId('freshness-bar').style.width = `${Math.min(100, (oldestAge / 7200) * 100)}%`;
+        byId('updated').textContent = `updated ${new Date().toLocaleTimeString()}`;
+        byId('contract-id').textContent = data.contractId;
+        byId('network').textContent = data.network === 'testnet' ? 'Stellar Testnet' : data.network;
+        renderQuotes(report);
+        byId('error').classList.remove('visible');
+      }
+
+      async function load() {
+        if (loading) return;
+        loading = true;
+        byId('refresh').disabled = true;
+        try {
+          const [config, data] = await Promise.all([fetchJson('/api/config'), fetchJson('/api/guard')]);
+          if (!config.contractId) throw new Error('Contract is not configured.');
+          render(data);
+        } catch (error) {
+          const element = byId('error');
+          element.textContent = `Live data unavailable: ${error.message} Start the included server and check the Testnet RPC connection.`;
+          element.classList.add('visible');
+          byId('updated').textContent = 'RPC unavailable';
+        } finally {
+          loading = false;
+          byId('refresh').disabled = false;
+        }
+      }
+
+      byId('refresh').addEventListener('click', load);
+      load();
+      window.setInterval(load, 60000);
+    </script>
+  </body>
+</html>

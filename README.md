@@ -1,0 +1,206 @@
+# Price Guard
+
+**Multi-oracle BTC/USD price protection for Stellar.**  
+Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail).
+
+Price Guard is a read-only Soroban contract that reads three live oracle contracts directly, normalizes their different numeric precisions, and returns a guarded BTC/USD price. It does not accept prices from a user and does not move funds.
+
+## Why this project
+
+DeFi protocols need more than a single price feed. Price Guard provides a small, composable safety primitive for lending and trading integrations:
+
+- **Median consensus** across Reflector, Chainlink and RedStone.
+- **Freshness checks** so stale data is not silently used.
+- **Dispersion checks** so an outlier cannot pass unnoticed.
+- **Precision normalization** for providers that use different decimal formats.
+- **Provider-agnostic consumer entrypoint** for configuring other oracle addresses.
+
+The project is deliberately scoped as a working MVP rather than an unfinished moonshot.
+
+## Live Testnet deployment
+
+- **Price Guard contract:** `CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY`
+- **Network:** Stellar Testnet
+- **Read function:** `guard_btc()`
+- **Upload transaction:** [`0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816`](https://stellar.expert/explorer/testnet/tx/0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816)
+- **Contract creation transaction:** [`70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0`](https://stellar.expert/explorer/testnet/tx/70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0)
+- **Contract explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY)
+
+The included Node server simulates `guard_btc()` through Stellar RPC. Simulation is read-only: it does not require a wallet, signature, or transaction fee.
+
+### Oracle contracts used
+
+| Provider | Testnet contract | Feed / interface |
+| --- | --- | --- |
+| Reflector | `CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63` | `lastprice(Asset::Other("BTC"))`, SEP-40 |
+| Chainlink | `CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4` | `latest_round(BTC/USD data_id, 18)` |
+| RedStone | `CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L` | `read_price_data()` for BTC/USD |
+
+Chainlink BTC/USD Feed ID (without `0x`):
+
+```text
+01a0b4d920000332000000000000000000000000000000000000000000000000
+```
+
+## How it works
+
+```text
+Reflector ─┐
+Chainlink ─┼─> Price Guard Soroban contract
+RedStone ──┘       |
+                   +-- normalize to 8 decimals
+                   +-- median of 3 prices
+                   +-- max/min dispersion in basis points
+                   +-- timestamp freshness check
+                   +-- Safe / Stale / Dispersion / Invalid report
+```
+
+The contract currently uses these MVP thresholds:
+
+- Maximum price dispersion: **100 basis points (1%)**.
+- Maximum data age: **7,200 seconds (2 hours)**. This is intentionally longer than a production market-data threshold because the public Testnet feeds have longer update heartbeats.
+- Output precision: **8 decimal places**.
+
+`guard_btc_with_oracles(...)` accepts explicit oracle addresses, so another deployment can supply mainnet addresses without changing the aggregation logic.
+
+## Repository layout
+
+```text
+price-guard/
+├── contracts/price_guard/       # Rust/Soroban workspace
+│   └── contracts/price_guard/
+│       ├── src/lib.rs           # contract, normalization, median and guard logic
+│       ├── src/oracle.rs        # provider contract interfaces
+│       └── src/test.rs          # unit tests for guard logic
+├── public/index.html            # self-contained dashboard (no CDN)
+├── server.mjs                   # Node HTTP server + Stellar RPC simulation
+├── package.json
+├── package-lock.json
+└── .env.example
+```
+
+## Run the demo
+
+### Requirements
+
+- Node.js **22.12 or newer** (the project uses JavaScript SDK 17.4.0).
+- npm.
+- For contract development: Rust stable with the `wasm32v1-none` target and [Stellar CLI](https://developers.stellar.org/docs/tools/cli).
+
+### Start the web app
+
+```bash
+npm install
+npm start
+```
+
+Then open the local server URL shown in your terminal (by default port `3000`). The browser code uses relative `/api/...` URLs; it does not depend on a hardcoded localhost backend.
+
+Useful environment variables:
+
+```bash
+cp .env.example .env
+# Edit .env locally if needed. Never commit real secrets.
+npm start
+```
+
+The server currently defaults to the deployed Testnet contract above. Set `PRICE_GUARD_CONTRACT_ID` to use another deployment.
+
+### Build and test the contract
+
+```bash
+cd contracts/price_guard
+cargo test
+stellar contract build
+```
+
+On a memory-constrained machine, reduce host-test resource usage:
+
+```bash
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=1 cargo test
+```
+
+The optimized Wasm is written to:
+
+```text
+target/wasm32v1-none/release/price_guard.wasm
+```
+
+### Deploy your own Testnet instance
+
+Use your own testnet identity. Do not paste private keys or seed phrases into the repository or chat.
+
+```bash
+stellar keys generate deployer --network testnet
+stellar keys fund deployer --network testnet
+cd contracts/price_guard
+stellar contract deploy \
+  --wasm target/wasm32v1-none/release/price_guard.wasm \
+  --source deployer \
+  --network testnet
+```
+
+To inspect the read-only result with the CLI, use any funded Testnet public account as the simulation source:
+
+```bash
+stellar contract invoke \
+  --id CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY \
+  --source-account YOUR_TESTNET_PUBLIC_KEY \
+  --network testnet \
+  --send=no \
+  -- guard_btc
+```
+
+## Guard report
+
+The contract returns:
+
+- `asset`: `BTC`.
+- `quotes`: provider, normalized price, source timestamp and source decimals.
+- `median_price`, `min_price`, `max_price`.
+- `deviation_bps` and `max_deviation_bps`.
+- `oldest_timestamp`, `newest_timestamp`, `checked_at`, `max_age_seconds`.
+- `status`: `Safe`, `Stale`, `Dispersion`, or `Invalid`.
+
+A non-safe status is a deliberate protection result, not a hidden failure. The dashboard displays the underlying quotes so judges can verify the calculation.
+
+## MVP limitations and security notes
+
+- Testnet only; no mainnet deployment is claimed.
+- BTC/USD is the initial use case. The consumer entrypoint accepts oracle addresses, but asset-specific feed IDs still need configuration for other pairs.
+- Thresholds are configurable in source and visible in the report; they are not a substitute for a protocol-specific risk review.
+- The contract is read-only and does not custody assets. It is not a complete lending protocol.
+- Public Testnet oracle data can be delayed or unavailable. The demo reports RPC/simulation errors rather than inventing prices.
+- RedStone's package timestamp is milliseconds and is converted to seconds for the report. Reflector supplies its own decimal precision; Chainlink uses 18 decimals for this feed.
+- The contract interfaces are minimal interfaces for the public providers; see the linked provider documentation for full specifications.
+
+## Submission pitch and demo script
+
+See [SUBMISSION.md](SUBMISSION.md) for a copy-ready DoraHacks description and a 60-second demo script.
+
+## Submission checklist
+
+Before submitting to DoraHacks:
+
+1. Publish this directory as a **public GitHub/GitLab/Bitbucket repository**.
+2. Keep the source, `README.md`, tests and deployment references.
+3. Verify the contract ID and transaction hashes on Stellar Testnet.
+4. Make sure `How to run` / `npm start` works from a clean checkout.
+5. Add a live demo URL if available; a demo video is optional.
+6. Submit before **January 1, 2027 at 12:00 UTC−5** (the DoraHacks countdown is authoritative).
+7. Review the [official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), including eligibility and winner verification.
+
+Only work performed during the hackathon submission period is scored. Do not present pre-existing code or mocked on-chain evidence as new work.
+
+## References
+
+- [Hackathon details and judging](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)
+- [Hackathon inspiration ideas](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/ideas)
+- [Stellar oracle providers](https://developers.stellar.org/docs/data/oracles/oracle-providers)
+- [Reflector SEP-40 interface](https://reflector.network/docs/interface)
+- [Chainlink Stellar Data Feeds](https://docs.chain.link/data-feeds/stellar/using-data-feeds-on-chain)
+- [Stellar RPC simulation guide](https://developers.stellar.org/docs/build/guides/transactions/simulateTransaction-Deep-Dive)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
