@@ -116,6 +116,24 @@ fn safe_median_cross_contract_blocks_unsafe_report() {
     let lending_guard = env.register(LendingGuard, ());
     let client = LendingGuardClient::new(&env, &lending_guard);
 
-    let result = client.try_safe_median(&price_guard);
-    assert_eq!(result.unwrap(), Err(ConsumerError::UnsafePrice));
+    assert!(matches!(
+        client.try_safe_median(&price_guard),
+        Err(Err(ConsumerError::UnsafePrice))
+    ));
+}
+
+#[test]
+fn safe_median_with_oracles_cross_contract_blocks_unsafe_report() {
+    let env = Env::default();
+    let price_guard = env.register(MockUnsafePriceGuard, ());
+    let lending_guard = env.register(LendingGuard, ());
+    let client = LendingGuardClient::new(&env, &lending_guard);
+    let reflector = Address::generate(&env);
+    let chainlink = Address::generate(&env);
+    let redstone = Address::generate(&env);
+
+    assert!(matches!(
+        client.try_safe_median_with_oracles(&price_guard, &reflector, &chainlink, &redstone),
+        Err(Err(ConsumerError::UnsafePrice))
+    ));
 }
