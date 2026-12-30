@@ -205,7 +205,7 @@ async function serveStatic(response, pathname) {
   }
 }
 
-const server = http.createServer(async (request, response) => {
+export async function handleRequest(request, response) {
   const url = new URL(request.url || '/', 'http://preview.local');
 
   if (url.pathname === '/api/health') {
@@ -272,11 +272,17 @@ const server = http.createServer(async (request, response) => {
     return;
   }
   await serveStatic(response, url.pathname);
-});
+}
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Price Guard is listening on 0.0.0.0:${PORT}`);
-  console.log(`Stellar network: ${NETWORK}; RPC: ${RPC_URL}`);
-  console.log(`Contract: ${CONTRACT_ID || 'not configured'}`);
-  console.log(`LendingGuard: ${CONSUMER_CONTRACT_ID || 'not configured'}`);
-});
+const isMainModule = process.argv[1]
+  && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMainModule) {
+  const server = http.createServer(handleRequest);
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Price Guard is listening on 0.0.0.0:${PORT}`);
+    console.log(`Stellar network: ${NETWORK}; RPC: ${RPC_URL}`);
+    console.log(`Contract: ${CONTRACT_ID || 'not configured'}`);
+    console.log(`LendingGuard: ${CONSUMER_CONTRACT_ID || 'not configured'}`);
+  });
+}
