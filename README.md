@@ -33,6 +33,8 @@ The project is deliberately scoped as a working MVP rather than an unfinished mo
 - **Consumer creation transaction:** [`be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc`](https://stellar.expert/explorer/testnet/tx/be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc)
 - **Consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS)
 
+Both contract creation transactions above were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6513289` and LendingGuard in ledger `6513893`. The dashboard's guard and consumer reads are RPC simulations, not submitted transactions.
+
 The included Node server simulates `guard_btc()` through Stellar RPC. Simulation is read-only: it does not require a wallet, signature, or transaction fee.
 
 ### Oracle contracts used

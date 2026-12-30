@@ -148,7 +148,7 @@
           </div>
           <div class="nav-actions">
             <span class="network-pill">Stellar Testnet</span>
-            <button class="button" id="refresh" type="button">Refresh live data</button>
+            <button class="button" id="refresh" type="button">Refresh RPC simulation</button>
           </div>
         </nav>
       </header>
@@ -160,7 +160,7 @@
             <h1>One median.<br /><span>Three independent oracles.</span></h1>
             <p>A read-only Soroban guard that normalizes live prices, rejects stale feeds and blocks excessive dispersion before a DeFi protocol acts on them.</p>
           </div>
-          <aside class="hero-note"><strong>Built for Full Orbit</strong>A focused MVP with real Testnet contract calls — not a mocked price feed.</aside>
+          <aside class="hero-note"><strong>Built for Full Orbit</strong>A focused MVP using deployed Testnet contracts through RPC simulation — the dashboard does not submit transactions.</aside>
         </section>
 
         <div class="error" id="error" role="alert"></div>
@@ -208,7 +208,7 @@
             <div class="card-label">How it works</div>
             <h2 class="criteria-title" style="margin-top: 8px">From three feeds to one safe decision</h2>
             <ol>
-              <li><strong>Read on-chain.</strong> The contract calls Reflector, Chainlink and RedStone directly.</li>
+              <li><strong>Read deployed contracts.</strong> The contract calls Reflector, Chainlink and RedStone directly; the dashboard inspects the result through RPC simulation.</li>
               <li><strong>Normalize.</strong> Different source precisions are converted to a common 8-decimal format.</li>
               <li><strong>Guard.</strong> Median, dispersion and freshness checks return a clear Safe / Stale / Dispersion status.</li>
             </ol>
@@ -227,12 +227,12 @@
               <div class="card-label">On-chain DeFi consumer</div>
               <code id="consumer-contract-id">LendingGuard ID will appear after deployment</code>
               <div class="consumer-result" id="consumer-result" data-status="loading">Checking LendingGuard.safe_median()…</div>
-              <div class="consumer-detail" id="consumer-detail">Calls the Price Guard report on-chain and returns the median only for Safe.</div>
+              <div class="consumer-detail" id="consumer-detail">Simulates LendingGuard.safe_median() against the deployed Price Guard contract; returns the median only for Safe. No transaction is submitted.</div>
             </div>
           </article>
         </section>
 
-        <div class="notice"><strong>MVP disclosure:</strong> this demo uses Stellar Testnet and public oracle deployments. If a public feed is delayed, the contract intentionally returns <strong>Stale</strong> rather than hiding it. This is a safety primitive, not investment advice or a production-ready lending protocol. Thresholds are visible in the contract report and can be tuned for a specific market.</div>
+        <div class="notice"><strong>MVP disclosure:</strong> this demo uses Stellar Testnet and public oracle deployments. Dashboard results are RPC simulations; no transaction is submitted. If a public feed is delayed, the contract intentionally returns <strong>Stale</strong> rather than hiding it. This is a safety primitive, not investment advice or a production-ready lending protocol. Thresholds are visible in the contract report and can be tuned for a specific market.</div>
       </main>
       <footer>Price Guard · Stellar Hacks: Full Orbit · Open-source MVP</footer>
     </div>
@@ -293,11 +293,11 @@
         if (result.status === 'UnsafePrice') {
           element.textContent = 'BLOCKED · UnsafePrice';
           element.dataset.status = 'blocked';
-          detail.textContent = `LendingGuard rejected the current report: ${result.error || 'UnsafePrice'}`;
+          detail.textContent = `Simulated LendingGuard rejection: ${result.error || 'UnsafePrice'}; no transaction was submitted.`;
         } else if (result.status === 'Safe') {
           element.textContent = `SAFE · median ${formatPrice(result.medianPrice)}`;
           element.dataset.status = 'safe';
-          detail.textContent = 'The on-chain consumer returned the guarded median.';
+          detail.textContent = 'The simulated LendingGuard call returned the guarded median; no transaction was submitted.';
         } else {
           element.textContent = 'Consumer simulation unavailable';
           element.dataset.status = 'error';

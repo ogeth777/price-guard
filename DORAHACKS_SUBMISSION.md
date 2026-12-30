@@ -108,6 +108,8 @@ LendingGuard contract creation transaction:
 be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc
 ```
 
+Both creation transactions were checked on Stellar Expert and are Successful: Price Guard ledger `6513289`, LendingGuard ledger `6513893`.
+
 ## How to run
 
 ```text
