@@ -118,7 +118,7 @@ fn safe_median_cross_contract_blocks_unsafe_report() {
 
     assert!(matches!(
         client.try_safe_median(&price_guard),
-        Err(Err(ConsumerError::UnsafePrice))
+        Err(Ok(ConsumerError::UnsafePrice))
     ));
 }
 
@@ -134,6 +134,6 @@ fn safe_median_with_oracles_cross_contract_blocks_unsafe_report() {
 
     assert!(matches!(
         client.try_safe_median_with_oracles(&price_guard, &reflector, &chainlink, &redstone),
-        Err(Err(ConsumerError::UnsafePrice))
+        Err(Ok(ConsumerError::UnsafePrice))
     ));
 }
