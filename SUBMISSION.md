@@ -26,6 +26,8 @@ The repository includes Rust unit tests, provider interfaces, deployment transac
 
 A lending protocol can be technically correct and still make an unsafe decision if one oracle is stale or an outlier feed is accepted. Price Guard provides a reusable decision layer that another protocol can call before opening, liquidating, or valuing a position.
 
+The initial target user is a Soroban lending or trading protocol developer that needs a composable pre-trade safety check. The included LendingGuard contract demonstrates the integration pattern; it is not a complete lending protocol.
+
 The project focuses on a narrow, verifiable workflow:
 
 1. Read live on-chain prices from three providers.
@@ -63,11 +65,13 @@ The project focuses on a narrow, verifiable workflow:
 “Open the dashboard and inspect the three quotes and the deployed Soroban contract ID. The demo uses RPC simulation, so no wallet or real funds are needed.”
 
 **50–60 seconds — scope**  
-“This is a focused Testnet MVP with unit tests and a provider-agnostic consumer entrypoint. The next step is a protocol-specific risk policy and mainnet configuration.”
+“This is a focused Testnet MVP with unit tests and a configurable aggregation entrypoint. The next step is a protocol-specific risk policy and mainnet configuration.”
 
 ## Honest risks
 
 - Public Testnet oracle deployments can be delayed or unavailable.
+- The dashboard and demo use RPC simulation; they do not submit on-chain transactions. LendingGuard is deployed consumer code, but its demo result is simulated.
+- LendingGuard calls the default `guard_btc()` entrypoint and does not expose alternate oracle configuration through `guard_btc_with_oracles()`.
 - The 2-hour freshness threshold is a Testnet MVP setting, not a production risk recommendation.
 - The initial feed is BTC/USD; other assets require their own feed configuration.
 - This is a safety primitive, not a complete DeFi protocol or a guarantee against oracle manipulation.

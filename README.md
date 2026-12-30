@@ -15,7 +15,7 @@ DeFi protocols need more than a single price feed. Price Guard provides a small,
 - **Freshness checks** so stale data is not silently used.
 - **Dispersion checks** so an outlier cannot pass unnoticed.
 - **Precision normalization** for providers that use different decimal formats.
-- **Provider-agnostic consumer entrypoint** for configuring other oracle addresses.
+- **Configurable aggregation entrypoint** for supplying other oracle addresses.
 
 The project is deliberately scoped as a working MVP rather than an unfinished moonshot.
 
@@ -115,7 +115,7 @@ A public Vercel deployment is available at **https://price-guard-dashboard.verce
 
 ### Demo video
 
-[Watch the 30-second captioned demo](demo/price-guard-demo.mp4). It includes real `Safe` and `Stale` Testnet snapshots and the on-chain `LendingGuard` blocking example. Snapshot JSON files and the generator are in [`demo/`](demo/).
+[Watch the 30-second captioned demo](demo/price-guard-demo.mp4). It includes RPC snapshots of `Safe` and `Stale` Testnet reports and a simulated `LendingGuard.safe_median()` result. The dashboard and demo generator do not submit on-chain transactions. Snapshot JSON files and the generator are in [`demo/`](demo/).
 
 Useful environment variables:
 
@@ -191,7 +191,8 @@ A non-safe status is a deliberate protection result, not a hidden failure. The d
 ## MVP limitations and security notes
 
 - Testnet only; no mainnet deployment is claimed.
-- BTC/USD is the initial use case. The consumer entrypoint accepts oracle addresses, but asset-specific feed IDs still need configuration for other pairs.
+- `LendingGuard.safe_median()` calls the default `guard_btc()` entrypoint; it does not expose `guard_btc_with_oracles()` for alternate oracle configuration.
+- BTC/USD is the initial use case. Asset-specific feed IDs still need configuration for other pairs.
 - Thresholds are configurable in source and visible in the report; they are not a substitute for a protocol-specific risk review.
 - The contract is read-only and does not custody assets. It is not a complete lending protocol.
 - Public Testnet oracle data can be delayed or unavailable. The demo reports RPC/simulation errors rather than inventing prices.

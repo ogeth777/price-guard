@@ -32,7 +32,7 @@ https://github.com/ogeth777/price-guard
 https://github.com/ogeth777/price-guard/blob/main/demo/price-guard-demo.mp4
 ```
 
-The 30-second captioned video includes real `Safe` and `Stale` Testnet snapshots and the on-chain `LendingGuard` blocking example. If DoraHacks requests a video upload, upload `demo/price-guard-demo.mp4` from the repository.
+The 30-second captioned video includes RPC snapshots of `Safe` and `Stale` Testnet reports and a simulated `LendingGuard.safe_median()` result. The dashboard and demo generator do not submit on-chain transactions. If DoraHacks requests a video upload, upload `demo/price-guard-demo.mp4` from the repository.
 
 ## Live demo URL (optional)
 
@@ -55,6 +55,8 @@ Solo project
 Price Guard is a read-only Soroban contract that combines BTC/USD prices from Reflector, Chainlink and RedStone into a guarded median price on Stellar Testnet.
 
 DeFi protocols should not have to trust a single price feed. Price Guard reads three public oracle contracts directly, normalizes their different decimal precisions, calculates the median, measures price dispersion in basis points, and checks the age of every quote.
+
+The initial target user is a Soroban lending or trading protocol developer that needs a composable pre-trade safety check. Because the guard and consumer are Soroban contracts, another contract can call the safety check directly without submitting prices off-chain.
 
 The contract returns an explicit Safe, Stale, Dispersion or Invalid report. Prices are never supplied by the caller, and the contract does not custody or move funds.
 
@@ -127,5 +129,5 @@ https://github.com/ogeth777/price-guard/actions/workflows/ci.yml
 ## MVP limitations
 
 ```text
-This is a Testnet MVP, not a production-ready DeFi protocol. The initial use case is BTC/USD. Other assets require their own feed configuration. Thresholds are visible in the contract report and should be reviewed for each specific market. Public Testnet feeds can be delayed; the demo shows both Safe and Stale snapshots honestly.
+This is a Testnet MVP, not a production-ready DeFi protocol. The initial use case is BTC/USD. Other assets require their own feed configuration. LendingGuard calls the default guard_btc() entrypoint and does not expose alternate oracle configuration through guard_btc_with_oracles(). The dashboard and demo use RPC simulation and do not submit on-chain transactions. Thresholds are visible in the contract report and should be reviewed for each specific market. Public Testnet feeds can be delayed; the demo shows both Safe and Stale snapshots honestly.
 ```
