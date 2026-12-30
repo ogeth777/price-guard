@@ -1,0 +1,21 @@
+{
+  "network": "testnet",
+  "function": "safe_median_with_oracles",
+  "consumer_contract_id": "CBNSPSWU2HXBDMR4ZKN6BW7QFVB23FO6JIV6WWKIIRY7C7HC5UHV5NOH",
+  "price_guard_contract_id": "CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY",
+  "oracle_contracts": {
+    "reflector": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+    "chainlink": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
+    "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L"
+  },
+  "wasm_hash": "3f11cab7d141873228f6c7209298c57104cd22d35f793fba7a28b8fc214119ac",
+  "wasm_upload_transaction_hash": "79c3dc785b4904734c158cb4bb024c9f6fb946c7c645a997a01ca7f313f33efc",
+  "contract_creation_transaction_hash": "41b2bdafafa24e1dddaf93ddad13e28280f9c197bd7ae3da690a1b5810cb2d40",
+  "transaction_hash": "a71a7e20bddbf8dd01cdae48534e0f12a08624ce6edbc73ad86bf335aec6ec1b",
+  "explorer_url": "https://stellar.expert/explorer/testnet/tx/a71a7e20bddbf8dd01cdae48534e0f12a08624ce6edbc73ad86bf335aec6ec1b",
+  "status": "Successful",
+  "ledger": 6529800,
+  "processed_at_utc": "2026-12-30T23:17:42Z",
+  "result_median_price": "4975663628416",
+  "note": "Real submitted Testnet transaction verified on Stellar Expert. The new consumer called the deployed Price Guard with explicit Reflector, Chainlink and RedStone addresses and returned the median. This is distinct from the dashboard RPC simulation."
+}
