@@ -229,10 +229,18 @@
               <div class="consumer-result" id="consumer-result" data-status="loading">Checking LendingGuard.safe_median()…</div>
               <div class="consumer-detail" id="consumer-detail">Simulates LendingGuard.safe_median() against the deployed Price Guard contract; returns the median only for Safe. No transaction is submitted.</div>
             </div>
+            <div class="consumer-block">
+              <div class="card-label">Real on-chain invocation evidence</div>
+              <div class="consumer-detail">
+                Separate submitted Testnet transactions:
+                <a href="https://stellar.expert/explorer/testnet/tx/19edd18edede0332dca5450b4918790e7077f8874de29951a8e398b1fb3418cf" target="_blank" rel="noopener noreferrer" style="color:#67e8f9">guard_btc() · Successful</a><br>
+                <a href="https://stellar.expert/explorer/testnet/tx/ad6063894d06a6a1abbd130a0d57a6ba9052d9cff14363085d86ba661c70793b" target="_blank" rel="noopener noreferrer" style="color:#67e8f9">safe_median() · Successful</a>
+              </div>
+            </div>
           </article>
         </section>
 
-        <div class="notice"><strong>MVP disclosure:</strong> this demo uses Stellar Testnet and public oracle deployments. Dashboard results are RPC simulations; no transaction is submitted. If a public feed is delayed, the contract intentionally returns <strong>Stale</strong> rather than hiding it. This is a safety primitive, not investment advice or a production-ready lending protocol. Thresholds are visible in the contract report and can be tuned for a specific market.</div>
+        <div class="notice"><strong>MVP disclosure:</strong> this demo uses Stellar Testnet and public oracle deployments. Dashboard results are RPC simulations; no transaction is submitted by the dashboard. Separate real invocation links are shown in the contract card. If a public feed is delayed, the contract intentionally returns <strong>Stale</strong> rather than hiding it. This is a safety primitive, not investment advice or a production-ready lending protocol. Thresholds are visible in the contract report and can be tuned for a specific market.</div>
       </main>
       <footer>Price Guard · Stellar Hacks: Full Orbit · Open-source MVP</footer>
     </div>
