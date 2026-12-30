@@ -1,7 +1,7 @@
 #![cfg(test)]
 
 use super::*;
-use soroban_sdk::{Env, Symbol};
+use soroban_sdk::{testutils::Address as _, Address, Env, Symbol};
 
 fn report(env: &Env, status: GuardStatus) -> GuardReport {
     GuardReport {
@@ -17,6 +17,46 @@ fn report(env: &Env, status: GuardStatus) -> GuardReport {
         checked_at: 100,
         max_age_seconds: 7_200,
         status,
+    }
+}
+
+#[contract]
+pub struct MockSafePriceGuard;
+
+#[contractimpl]
+impl MockSafePriceGuard {
+    pub fn guard_btc(env: Env) -> GuardReport {
+        report(&env, GuardStatus::Safe)
+    }
+
+    pub fn guard_btc_with_oracles(
+        env: Env,
+        reflector: Address,
+        chainlink: Address,
+        redstone: Address,
+    ) -> GuardReport {
+        let _ = (&reflector, &chainlink, &redstone);
+        report(&env, GuardStatus::Safe)
+    }
+}
+
+#[contract]
+pub struct MockUnsafePriceGuard;
+
+#[contractimpl]
+impl MockUnsafePriceGuard {
+    pub fn guard_btc(env: Env) -> GuardReport {
+        report(&env, GuardStatus::Stale)
+    }
+
+    pub fn guard_btc_with_oracles(
+        env: Env,
+        reflector: Address,
+        chainlink: Address,
+        redstone: Address,
+    ) -> GuardReport {
+        let _ = (&reflector, &chainlink, &redstone);
+        report(&env, GuardStatus::Stale)
     }
 }
 
@@ -41,4 +81,43 @@ fn blocks_stale_dispersion_and_invalid_reports() {
             Err(ConsumerError::UnsafePrice)
         );
     }
+}
+
+#[test]
+fn safe_median_cross_contract_returns_median() {
+    let env = Env::default();
+    let price_guard = env.register(MockSafePriceGuard, ());
+    let lending_guard = env.register(LendingGuard, ());
+    let client = LendingGuardClient::new(&env, &lending_guard);
+
+    assert_eq!(client.safe_median(&price_guard), Ok(4_800_000_000));
+}
+
+#[test]
+fn safe_median_with_oracles_cross_contract_returns_median() {
+    let env = Env::default();
+    let price_guard = env.register(MockSafePriceGuard, ());
+    let lending_guard = env.register(LendingGuard, ());
+    let client = LendingGuardClient::new(&env, &lending_guard);
+    let reflector = Address::generate(&env);
+    let chainlink = Address::generate(&env);
+    let redstone = Address::generate(&env);
+
+    assert_eq!(
+        client.safe_median_with_oracles(&price_guard, &reflector, &chainlink, &redstone,),
+        Ok(4_800_000_000)
+    );
+}
+
+#[test]
+fn safe_median_cross_contract_blocks_unsafe_report() {
+    let env = Env::default();
+    let price_guard = env.register(MockUnsafePriceGuard, ());
+    let lending_guard = env.register(LendingGuard, ());
+    let client = LendingGuardClient::new(&env, &lending_guard);
+
+    assert_eq!(
+        client.safe_median(&price_guard),
+        Err(ConsumerError::UnsafePrice)
+    );
 }

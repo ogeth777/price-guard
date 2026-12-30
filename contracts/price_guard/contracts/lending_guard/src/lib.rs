@@ -44,6 +44,12 @@ pub struct GuardReport {
 #[contractclient(name = "PriceGuardClient")]
 pub trait PriceGuard {
     fn guard_btc() -> GuardReport;
+
+    fn guard_btc_with_oracles(
+        reflector: Address,
+        chainlink: Address,
+        redstone: Address,
+    ) -> GuardReport;
 }
 
 #[contracterror]
@@ -71,6 +77,21 @@ impl LendingGuard {
     pub fn safe_median(env: Env, price_guard: Address) -> Result<i128, ConsumerError> {
         let client = PriceGuardClient::new(&env, &price_guard);
         let report = client.guard_btc();
+        median_if_safe(&report)
+    }
+
+    /// Return the guarded median using explicitly configured oracle contracts.
+    /// This allows the same consumer to be used with another Price Guard
+    /// deployment without changing the aggregation logic.
+    pub fn safe_median_with_oracles(
+        env: Env,
+        price_guard: Address,
+        reflector: Address,
+        chainlink: Address,
+        redstone: Address,
+    ) -> Result<i128, ConsumerError> {
+        let client = PriceGuardClient::new(&env, &price_guard);
+        let report = client.guard_btc_with_oracles(&reflector, &chainlink, &redstone);
         median_if_safe(&report)
     }
 }
