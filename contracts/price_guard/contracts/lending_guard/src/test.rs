@@ -90,7 +90,7 @@ fn safe_median_cross_contract_returns_median() {
     let lending_guard = env.register(LendingGuard, ());
     let client = LendingGuardClient::new(&env, &lending_guard);
 
-    assert_eq!(client.safe_median(&price_guard), Ok(4_800_000_000));
+    assert_eq!(client.safe_median(&price_guard), 4_800_000_000);
 }
 
 #[test]
@@ -105,7 +105,7 @@ fn safe_median_with_oracles_cross_contract_returns_median() {
 
     assert_eq!(
         client.safe_median_with_oracles(&price_guard, &reflector, &chainlink, &redstone,),
-        Ok(4_800_000_000)
+        4_800_000_000
     );
 }
 
@@ -116,8 +116,6 @@ fn safe_median_cross_contract_blocks_unsafe_report() {
     let lending_guard = env.register(LendingGuard, ());
     let client = LendingGuardClient::new(&env, &lending_guard);
 
-    assert_eq!(
-        client.safe_median(&price_guard),
-        Err(ConsumerError::UnsafePrice)
-    );
+    let result = client.try_safe_median(&price_guard);
+    assert_eq!(result.unwrap(), Err(ConsumerError::UnsafePrice));
 }
