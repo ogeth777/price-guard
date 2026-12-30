@@ -32,6 +32,7 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const PORT = Number(process.env.PORT || 3000);
 const RPC_URL = process.env.STELLAR_RPC_URL || 'https://soroban-testnet.stellar.org';
 const CONTRACT_ID = process.env.PRICE_GUARD_CONTRACT_ID || 'CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY';
+const CONSUMER_CONTRACT_ID = process.env.LENDING_GUARD_CONTRACT_ID || 'CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS';
 const NETWORK = process.env.STELLAR_NETWORK || 'testnet';
 if (NETWORK !== 'testnet') {
   throw new Error('This MVP server currently supports Stellar Testnet only.');
@@ -100,6 +101,65 @@ async function readGuard() {
   };
 }
 
+async function readConsumer() {
+  if (!CONTRACT_ID || !CONSUMER_CONTRACT_ID) {
+    const error = new Error('Price Guard or LendingGuard contract is not configured yet.');
+    error.statusCode = 503;
+    error.code = 'CONTRACT_NOT_CONFIGURED';
+    throw error;
+  }
+
+  const account = new Account(DUMMY_ACCOUNT, '0');
+  const priceGuard = new Contract(CONTRACT_ID);
+  const consumer = new Contract(CONSUMER_CONTRACT_ID);
+  const transaction = new TransactionBuilder(account, {
+    fee: BASE_FEE,
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(consumer.call('safe_median', priceGuard.address().toScVal()))
+    .setTimeout(30)
+    .build();
+
+  const simulation = await rpc.simulateTransaction(transaction);
+  const simulationMetadata = {
+    latestLedger: simulation.latestLedger,
+    minResourceFee: simulation.minResourceFee,
+  };
+
+  // An unsafe report is an intended contract result, not a server failure.
+  // Soroban exposes ConsumerError::UnsafePrice as HostError Error(Contract, #1).
+  if (simulation.error?.includes('Error(Contract, #1)')) {
+    return {
+      contractId: CONSUMER_CONTRACT_ID,
+      priceGuardId: CONTRACT_ID,
+      network: NETWORK,
+      functionName: 'safe_median',
+      status: 'UnsafePrice',
+      blocked: true,
+      error: simulation.error,
+      simulation: simulationMetadata,
+    };
+  }
+  if (simulation.error) {
+    throw new Error(`LendingGuard RPC simulation failed: ${simulation.error}`);
+  }
+  if (!simulation.result?.retval) {
+    throw new Error('Stellar RPC returned no LendingGuard contract result.');
+  }
+
+  const medianPrice = jsonSafe(scValToNative(simulation.result.retval));
+  return {
+    contractId: CONSUMER_CONTRACT_ID,
+    priceGuardId: CONTRACT_ID,
+    network: NETWORK,
+    functionName: 'safe_median',
+    status: 'Safe',
+    blocked: false,
+    medianPrice,
+    simulation: simulationMetadata,
+  };
+}
+
 function sendJson(response, statusCode, body) {
   const payload = JSON.stringify(body);
   response.writeHead(statusCode, {
@@ -155,8 +215,10 @@ const server = http.createServer(async (request, response) => {
   if (url.pathname === '/api/config') {
     sendJson(response, 200, {
       contractId: CONTRACT_ID || null,
+      lendingGuardContractId: CONSUMER_CONTRACT_ID || null,
       network: NETWORK,
       functionName: 'guard_btc',
+      consumerFunctionName: 'safe_median',
       outputDecimals: 8,
       maxDeviationBps: 100,
       maxAgeSeconds: 7200,
@@ -184,6 +246,22 @@ const server = http.createServer(async (request, response) => {
     }
     return;
   }
+  if (url.pathname === '/api/lending-guard') {
+    if (request.method !== 'GET') {
+      sendJson(response, 405, { error: 'Method not allowed' });
+      return;
+    }
+    try {
+      sendJson(response, 200, await readConsumer());
+    } catch (error) {
+      console.error(error);
+      sendJson(response, error.statusCode || 502, {
+        error: error.message || 'Unable to read LendingGuard',
+        code: error.code || 'RPC_ERROR',
+      });
+    }
+    return;
+  }
   if (url.pathname.startsWith('/api/')) {
     sendJson(response, 404, { error: 'Not found' });
     return;
@@ -200,4 +278,5 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`Price Guard is listening on 0.0.0.0:${PORT}`);
   console.log(`Stellar network: ${NETWORK}; RPC: ${RPC_URL}`);
   console.log(`Contract: ${CONTRACT_ID || 'not configured'}`);
+  console.log(`LendingGuard: ${CONSUMER_CONTRACT_ID || 'not configured'}`);
 });

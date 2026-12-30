@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
-    "test:contract": "cd contracts/price_guard && cargo test",
+    "test:contract": "cd contracts/price_guard && cargo test --workspace",
     "build:contract": "cd contracts/price_guard && stellar contract build"
   },
   "dependencies": {

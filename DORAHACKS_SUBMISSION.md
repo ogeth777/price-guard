@@ -1,6 +1,6 @@
 # Price Guard — DoraHacks submission (English)
 
-Copy the sections below into the corresponding DoraHacks fields. Replace only the bracketed placeholders with your own information.
+Copy the sections below into the corresponding DoraHacks fields. Replace only the bracketed placeholder with your own name or team name.
 
 ## Project name
 
@@ -26,17 +26,13 @@ Stellar Hacks: Full Orbit
 https://github.com/ogeth777/price-guard
 ```
 
-## Live demo URL (optional)
+## Demo video URL
 
 ```text
-[PASTE_YOUR_LIVE_DEMO_URL]
+https://github.com/ogeth777/price-guard/blob/main/demo/price-guard-demo.mp4
 ```
 
-If no public demo URL is available, write:
-
-```text
-No public demo URL. The repository includes instructions to run the local dashboard with npm install && npm start.
-```
+The 30-second captioned video includes real `Safe` and `Stale` Testnet snapshots and the on-chain `LendingGuard` blocking example.
 
 ## Team / author
 
@@ -50,11 +46,13 @@ Solo project
 ```text
 Price Guard is a read-only Soroban contract that combines BTC/USD prices from Reflector, Chainlink and RedStone into a guarded median price on Stellar Testnet.
 
-DeFi protocols should not have to trust a single price feed. Price Guard provides a reusable safety primitive for lending and trading integrations. The contract reads three public oracle contracts directly, normalizes their different decimal precisions, calculates the median, measures price dispersion in basis points, and checks the age of every quote.
+DeFi protocols should not have to trust a single price feed. Price Guard reads three public oracle contracts directly, normalizes their different decimal precisions, calculates the median, measures price dispersion in basis points, and checks the age of every quote.
 
 The contract returns an explicit Safe, Stale, Dispersion or Invalid report. Prices are never supplied by the caller, and the contract does not custody or move funds.
 
-The included dashboard calls the deployed contract through Stellar RPC simulation. Judges can inspect the live report without a wallet, signature or real funds.
+LendingGuard is an on-chain consumer example. Its safe_median() function calls Price Guard directly and returns the median only when the report is Safe. Stale, Dispersion and Invalid reports return UnsafePrice, giving a lending or trading protocol a simple blocking primitive.
+
+The included dashboard calls the deployed contract through Stellar RPC simulation. Judges can inspect the live report without a wallet, signature or real funds. The repository also includes a captioned demo video, real RPC snapshots and GitHub Actions CI.
 
 MVP scope: Stellar Testnet, BTC/USD, a 1% dispersion threshold and a 2-hour Testnet freshness threshold. Public Testnet oracle feeds can be delayed; a stale result is intentionally displayed rather than hidden.
 ```
@@ -67,8 +65,10 @@ Smart contract language: Rust / Soroban
 Soroban Rust SDK: 30.0.0
 JavaScript SDK: 17.4.0
 Node.js: 22.12 or newer
-Contract function: guard_btc()
+
+Price Guard function: guard_btc()
 Additional entrypoint: guard_btc_with_oracles(...)
+LendingGuard function: safe_median(price_guard)
 
 Oracle providers:
 - Reflector SEP-40 price feed
@@ -77,16 +77,25 @@ Oracle providers:
 
 Price Guard contract ID:
 CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY
+
+LendingGuard contract ID:
+CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS
 ```
 
 ## Verification transactions
 
 ```text
-WASM upload transaction:
+Price Guard WASM upload transaction:
 0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816
 
-Contract creation transaction:
+Price Guard contract creation transaction:
 70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0
+
+LendingGuard WASM upload transaction:
+585c10dce7f32a73d02c7e845ae3a661c3be50d97e881984cd91921b9eefab4e
+
+LendingGuard contract creation transaction:
+be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc
 ```
 
 ## How to run
@@ -100,12 +109,14 @@ Contract tests and build:
 
 ```bash
 cd contracts/price_guard
-cargo test
+cargo test --workspace
 stellar contract build
 ```
+
+CI runs Rust tests, Wasm builds and dashboard syntax checks through GitHub Actions.
 
 ## MVP limitations
 
 ```text
-This is a Testnet MVP, not a production-ready DeFi protocol. The initial use case is BTC/USD. Other assets require their own feed configuration. Thresholds are visible in the contract report and should be reviewed for each specific market.
+This is a Testnet MVP, not a production-ready DeFi protocol. The initial use case is BTC/USD. Other assets require their own feed configuration. Thresholds are visible in the contract report and should be reviewed for each specific market. Public Testnet feeds can be delayed; the demo shows both Safe and Stale snapshots honestly.
 ```

@@ -16,7 +16,9 @@ The contract reads three public oracle contracts directly on Stellar Testnet:
 
 It normalizes each provider's decimal precision to 8 places, calculates the median, measures max/min dispersion in basis points, and checks the age of every quote. The result is an explicit `Safe`, `Stale`, `Dispersion`, or `Invalid` report. Prices are never supplied by the caller, and the contract does not custody or move assets.
 
-The included dashboard calls the deployed contract through Stellar RPC simulation, so judges can inspect the live report without a wallet or signature. The repository includes Rust unit tests, provider interfaces, deployment transaction hashes, and clear run instructions.
+The included dashboard calls the deployed contract through Stellar RPC simulation, so judges can inspect the live report without a wallet or signature. `LendingGuard.safe_median()` provides an on-chain consumer example: it returns the median only for `Safe` and returns `UnsafePrice` for every unsafe report.
+
+The repository includes Rust unit tests, provider interfaces, deployment transaction hashes, GitHub Actions CI, real RPC snapshots and a 30-second captioned demo video: `demo/price-guard-demo.mp4`.
 
 **MVP scope:** Stellar Testnet, BTC/USD, 1% dispersion threshold and 2-hour Testnet freshness threshold. Public Testnet feeds can be delayed; a stale result is intentionally shown rather than hidden.
 
@@ -33,13 +35,17 @@ The project focuses on a narrow, verifiable workflow:
 
 ## Judge verification
 
-- Contract: `CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY`
+- Price Guard contract: `CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY`
+- LendingGuard consumer contract: `CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS`
 - Network: Stellar Testnet
-- Function: `guard_btc()`
-- Upload transaction: `0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816`
-- Creation transaction: `70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0`
+- Functions: `guard_btc()` and `safe_median(price_guard)`
+- Price Guard upload transaction: `0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816`
+- Price Guard creation transaction: `70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0`
+- LendingGuard upload transaction: `585c10dce7f32a73d02c7e845ae3a661c3be50d97e881984cd91921b9eefab4e`
+- LendingGuard creation transaction: `be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc`
+- Demo video: `demo/price-guard-demo.mp4`
 - Dashboard: run `npm install && npm start` in the repository.
-- Tests: `cd contracts/price_guard && cargo test`
+- Tests: `cd contracts/price_guard && cargo test --workspace`
 
 ## 60-second demo script
 

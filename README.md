@@ -3,6 +3,8 @@
 **Multi-oracle BTC/USD price protection for Stellar.**  
 Built for [Stellar Hacks: Full Orbit](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail).
 
+![CI](https://github.com/ogeth777/price-guard/actions/workflows/ci.yml/badge.svg)
+
 Price Guard is a read-only Soroban contract that reads three live oracle contracts directly, normalizes their different numeric precisions, and returns a guarded BTC/USD price. It does not accept prices from a user and does not move funds.
 
 ## Why this project
@@ -25,6 +27,11 @@ The project is deliberately scoped as a working MVP rather than an unfinished mo
 - **Upload transaction:** [`0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816`](https://stellar.expert/explorer/testnet/tx/0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816)
 - **Contract creation transaction:** [`70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0`](https://stellar.expert/explorer/testnet/tx/70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0)
 - **Contract explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY)
+- **LendingGuard consumer contract:** `CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS`
+- **Consumer function:** `safe_median(price_guard)` — returns the median only for `Safe`, otherwise `UnsafePrice`.
+- **Consumer upload transaction:** [`585c10dce7f32a73d02c7e845ae3a661c3be50d97e881984cd91921b9eefab4e`](https://stellar.expert/explorer/testnet/tx/585c10dce7f32a73d02c7e845ae3a661c3be50d97e881984cd91921b9eefab4e)
+- **Consumer creation transaction:** [`be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc`](https://stellar.expert/explorer/testnet/tx/be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc)
+- **Consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS)
 
 The included Node server simulates `guard_btc()` through Stellar RPC. Simulation is read-only: it does not require a wallet, signature, or transaction fee.
 
@@ -53,6 +60,11 @@ RedStone ──┘       |
                    +-- max/min dispersion in basis points
                    +-- timestamp freshness check
                    +-- Safe / Stale / Dispersion / Invalid report
+                              |
+                              v
+                  LendingGuard.safe_median()
+                  returns median only for Safe;
+                  otherwise returns UnsafePrice
 ```
 
 The contract currently uses these MVP thresholds:
@@ -67,11 +79,12 @@ The contract currently uses these MVP thresholds:
 
 ```text
 price-guard/
+├── .github/workflows/ci.yml     # Rust tests, Wasm build and dashboard checks
 ├── contracts/price_guard/       # Rust/Soroban workspace
-│   └── contracts/price_guard/
-│       ├── src/lib.rs           # contract, normalization, median and guard logic
-│       ├── src/oracle.rs        # provider contract interfaces
-│       └── src/test.rs          # unit tests for guard logic
+│   └── contracts/
+│       ├── price_guard/         # aggregation and guard logic
+│       └── lending_guard/       # on-chain DeFi consumer example
+├── demo/                        # captioned MP4 and real RPC snapshots
 ├── public/index.html            # self-contained dashboard (no CDN)
 ├── server.mjs                   # Node HTTP server + Stellar RPC simulation
 ├── package.json
@@ -96,6 +109,10 @@ npm start
 
 Then open the local server URL shown in your terminal (by default port `3000`). The browser code uses relative `/api/...` URLs; it does not depend on a hardcoded localhost backend.
 
+### Demo video
+
+[Watch the 30-second captioned demo](demo/price-guard-demo.mp4). It includes real `Safe` and `Stale` Testnet snapshots and the on-chain `LendingGuard` blocking example. Snapshot JSON files and the generator are in [`demo/`](demo/).
+
 Useful environment variables:
 
 ```bash
@@ -104,26 +121,27 @@ cp .env.example .env
 npm start
 ```
 
-The server currently defaults to the deployed Testnet contract above. Set `PRICE_GUARD_CONTRACT_ID` to use another deployment.
+The server currently defaults to the deployed Testnet contracts above. Set `PRICE_GUARD_CONTRACT_ID` and `LENDING_GUARD_CONTRACT_ID` to use other deployments. The dashboard also calls `GET /api/lending-guard`, which simulates `LendingGuard.safe_median(price_guard)` and displays `UnsafePrice` when the current report is unsafe.
 
 ### Build and test the contract
 
 ```bash
 cd contracts/price_guard
-cargo test
+cargo test --workspace
 stellar contract build
 ```
 
 On a memory-constrained machine, reduce host-test resource usage:
 
 ```bash
-CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=1 cargo test
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_BUILD_JOBS=1 cargo test --workspace
 ```
 
 The optimized Wasm is written to:
 
 ```text
 target/wasm32v1-none/release/price_guard.wasm
+target/wasm32v1-none/release/lending_guard.wasm
 ```
 
 ### Deploy your own Testnet instance
@@ -164,6 +182,8 @@ The contract returns:
 
 A non-safe status is a deliberate protection result, not a hidden failure. The dashboard displays the underlying quotes so judges can verify the calculation.
 
+`LendingGuard.safe_median(price_guard)` calls this report on-chain. It returns `median_price` only when `status == Safe`; `Stale`, `Dispersion`, and `Invalid` return `UnsafePrice`, giving a DeFi consumer a simple blocking primitive.
+
 ## MVP limitations and security notes
 
 - Testnet only; no mainnet deployment is claimed.
@@ -176,7 +196,7 @@ A non-safe status is a deliberate protection result, not a hidden failure. The d
 
 ## Submission pitch and demo script
 
-See [SUBMISSION.md](SUBMISSION.md) for a copy-ready DoraHacks description and a 60-second demo script.
+See [SUBMISSION.md](SUBMISSION.md) for the pitch and [DORAHACKS_SUBMISSION.md](DORAHACKS_SUBMISSION.md) for form-ready English text. The repository also includes a [30-second demo video](demo/price-guard-demo.mp4).
 
 ## Submission checklist
 

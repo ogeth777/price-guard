@@ -1,0 +1,42 @@
+{
+  "contractId": "CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY",
+  "network": "testnet",
+  "functionName": "guard_btc",
+  "simulation": {
+    "latestLedger": 6513957,
+    "minResourceFee": "18866"
+  },
+  "report": {
+    "asset": "BTC",
+    "checked_at": "1798593447",
+    "deviation_bps": 38,
+    "max_age_seconds": "7200",
+    "max_deviation_bps": 100,
+    "max_price": "4812664000000",
+    "median_price": "4800061379471",
+    "min_price": "4794351078063",
+    "newest_timestamp": "1798593300",
+    "oldest_timestamp": "1798583878",
+    "quotes": [
+      {
+        "price": "4800061379471",
+        "provider": "Reflector",
+        "source_decimals": 14,
+        "timestamp": "1798593300"
+      },
+      {
+        "price": "4794351078063",
+        "provider": "Chainlink",
+        "source_decimals": 18,
+        "timestamp": "1798583878"
+      },
+      {
+        "price": "4812664000000",
+        "provider": "RedStone",
+        "source_decimals": 8,
+        "timestamp": "1798586040"
+      }
+    ],
+    "status": "Stale"
+  }
+}

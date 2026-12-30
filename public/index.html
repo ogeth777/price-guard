@@ -109,6 +109,12 @@
       .contract-meta div { padding: 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.025); }
       .contract-meta small { display: block; color: var(--muted); font-size: 11px; }
       .contract-meta strong { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; }
+      .consumer-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+      .consumer-result { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.035); color: var(--muted); font-size: 13px; font-weight: 650; }
+      .consumer-result[data-status="blocked"] { color: var(--amber); background: rgba(251, 191, 36, 0.09); }
+      .consumer-result[data-status="safe"] { color: var(--green); background: rgba(110, 231, 183, 0.09); }
+      .consumer-result[data-status="error"] { color: var(--red); background: rgba(251, 113, 133, 0.09); }
+      .consumer-detail { margin-top: 8px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
       .notice { margin: 18px 0 34px; padding: 14px 16px; border: 1px solid rgba(251, 191, 36, 0.18); border-radius: 12px; background: rgba(251, 191, 36, 0.055); color: #d9c58e; font-size: 12px; }
       .error { display: none; margin: 0 0 18px; padding: 14px 16px; border: 1px solid rgba(251, 113, 133, 0.28); border-radius: 12px; background: rgba(251, 113, 133, 0.08); color: #fecdd3; font-size: 13px; }
       .error.visible { display: block; }
@@ -217,6 +223,12 @@
               <div><small>Network</small><strong id="network">Testnet</strong></div>
               <div><small>Thresholds</small><strong>1% dispersion · 2h max age</strong></div>
             </div>
+            <div class="consumer-block">
+              <div class="card-label">On-chain DeFi consumer</div>
+              <code id="consumer-contract-id">LendingGuard ID will appear after deployment</code>
+              <div class="consumer-result" id="consumer-result" data-status="loading">Checking LendingGuard.safe_median()…</div>
+              <div class="consumer-detail" id="consumer-detail">Calls the Price Guard report on-chain and returns the median only for Safe.</div>
+            </div>
           </article>
         </section>
 
@@ -275,6 +287,24 @@
         byId('quote-count').textContent = `${quotes.length} live sources`;
       }
 
+      function renderConsumer(result) {
+        const element = byId('consumer-result');
+        const detail = byId('consumer-detail');
+        if (result.status === 'UnsafePrice') {
+          element.textContent = 'BLOCKED · UnsafePrice';
+          element.dataset.status = 'blocked';
+          detail.textContent = `LendingGuard rejected the current report: ${result.error || 'UnsafePrice'}`;
+        } else if (result.status === 'Safe') {
+          element.textContent = `SAFE · median ${formatPrice(result.medianPrice)}`;
+          element.dataset.status = 'safe';
+          detail.textContent = 'The on-chain consumer returned the guarded median.';
+        } else {
+          element.textContent = 'Consumer simulation unavailable';
+          element.dataset.status = 'error';
+          detail.textContent = result.error || 'Unable to read LendingGuard.';
+        }
+      }
+
       function render(data) {
         const report = data.report;
         const status = statusInfo(report.status);
@@ -304,9 +334,15 @@
         loading = true;
         byId('refresh').disabled = true;
         try {
-          const [config, data] = await Promise.all([fetchJson('/api/config'), fetchJson('/api/guard')]);
+          const [config, data, consumer] = await Promise.all([
+            fetchJson('/api/config'),
+            fetchJson('/api/guard'),
+            fetchJson('/api/lending-guard').catch((error) => ({ status: 'Error', error: error.message })),
+          ]);
           if (!config.contractId) throw new Error('Contract is not configured.');
+          byId('consumer-contract-id').textContent = config.lendingGuardContractId || 'Not configured';
           render(data);
+          renderConsumer(consumer);
         } catch (error) {
           const element = byId('error');
           element.textContent = `Live data unavailable: ${error.message} Start the included server and check the Testnet RPC connection.`;
