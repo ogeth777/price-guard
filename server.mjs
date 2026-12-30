@@ -126,15 +126,17 @@ async function readConsumer() {
     minResourceFee: simulation.minResourceFee,
   };
 
-  // An unsafe report is an intended contract result, not a server failure.
-  // Soroban exposes ConsumerError::UnsafePrice as HostError Error(Contract, #1).
-  if (simulation.error?.includes('Error(Contract, #1)')) {
+  // Unsafe and malformed reports are intended contract results, not server failures.
+  // Soroban exposes ConsumerError::UnsafePrice and InvalidReport as contract errors #1 and #2.
+  const unsafePrice = simulation.error?.includes('Error(Contract, #1)');
+  const invalidReport = simulation.error?.includes('Error(Contract, #2)');
+  if (unsafePrice || invalidReport) {
     return {
       contractId: CONSUMER_CONTRACT_ID,
       priceGuardId: CONTRACT_ID,
       network: NETWORK,
       functionName: 'safe_median',
-      status: 'UnsafePrice',
+      status: invalidReport ? 'InvalidReport' : 'UnsafePrice',
       blocked: true,
       error: simulation.error,
       simulation: simulationMetadata,

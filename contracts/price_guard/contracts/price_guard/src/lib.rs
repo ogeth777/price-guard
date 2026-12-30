@@ -23,7 +23,6 @@ const CHAINLINK_BTC_USD_DATA_ID: [u8; 32] = [
 ];
 
 const OUTPUT_DECIMALS: u32 = 8;
-const CHAINLINK_DECIMALS: u32 = 18;
 const MAX_DEVIATION_BPS: u32 = 100; // 1%
 const MAX_AGE_SECONDS: u64 = 7_200; // 2 hours; testnet feeds have longer heartbeats.
 
@@ -113,12 +112,15 @@ impl Contract {
 
         let chainlink_client = ChainlinkClient::new(&env, &chainlink);
         let data_id = BytesN::from_array(&env, &CHAINLINK_BTC_USD_DATA_ID);
-        let chainlink_round = chainlink_client.latest_round(&data_id, &CHAINLINK_DECIMALS);
+        // Read the feed's precision instead of assuming that every Chainlink
+        // deployment uses the same number of decimals.
+        let chainlink_decimals = chainlink_client.decimals(&data_id);
+        let chainlink_round = chainlink_client.latest_round(&data_id, &chainlink_decimals);
         let chainlink_raw = chainlink_round
             .answer
             .to_i128()
             .unwrap_or_else(|| panic_with_error!(&env, GuardError::NumericOverflow));
-        let chainlink_price = rescale(chainlink_raw, CHAINLINK_DECIMALS, OUTPUT_DECIMALS)
+        let chainlink_price = rescale(chainlink_raw, chainlink_decimals, OUTPUT_DECIMALS)
             .unwrap_or_else(|| panic_with_error!(&env, GuardError::NumericOverflow));
 
         let redstone_client = RedStoneClient::new(&env, &redstone);
@@ -154,7 +156,7 @@ impl Contract {
                 provider: Symbol::new(&env, "Chainlink"),
                 price: chainlink_price,
                 timestamp: chainlink_round.timestamp,
-                source_decimals: CHAINLINK_DECIMALS,
+                source_decimals: chainlink_decimals,
             },
             PriceQuote {
                 provider: Symbol::new(&env, "RedStone"),
