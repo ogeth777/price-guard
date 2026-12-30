@@ -1,0 +1,47 @@
+{
+  "network": "testnet",
+  "function": "guard_btc",
+  "contract_id": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
+  "wasm_hash": "bdb49c10de437dea0ff83ed18ae507445d285b0c048193a4dbfe44f619f1931a",
+  "wasm_upload_transaction_hash": "838321b912f95a573996967742893d82535c4566b29e3bf896f2fdf667d4fb33",
+  "contract_creation_transaction_hash": "5445724d793f7b064e44f8b6ed49a0ca88504b994a537268dd22c04bcaffccab",
+  "transaction_hash": "3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc",
+  "explorer_url": "https://stellar.expert/explorer/testnet/tx/3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc",
+  "status": "Successful",
+  "ledger": 6529986,
+  "processed_at_utc": "2026-12-30T23:33:12Z",
+  "result": {
+    "asset": "BTC",
+    "status": "Safe",
+    "checked_at": "1798673592",
+    "median_price": "4975239054308",
+    "min_price": "4973185816145",
+    "max_price": "4982052636990",
+    "deviation_bps": 17,
+    "max_deviation_bps": 100,
+    "max_age_seconds": 7200,
+    "oldest_timestamp": 1798668674,
+    "newest_timestamp": 1798673400,
+    "quotes": [
+      {
+        "provider": "Reflector",
+        "price": "4975239054308",
+        "timestamp": 1798673400,
+        "source_decimals": 14
+      },
+      {
+        "provider": "Chainlink",
+        "price": "4973185816145",
+        "timestamp": 1798668674,
+        "source_decimals": 18
+      },
+      {
+        "provider": "RedStone",
+        "price": "4982052636990",
+        "timestamp": 1798672610,
+        "source_decimals": 8
+      }
+    ]
+  },
+  "note": "Real submitted Testnet transaction verified on Stellar Expert. This hardened Price Guard reads Chainlink decimals from the feed. Distinct from the dashboard RPC simulation."
+}

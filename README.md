@@ -21,28 +21,27 @@ The project is deliberately scoped as a working MVP rather than an unfinished mo
 
 ## Live Testnet deployment
 
-- **Price Guard contract:** `CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY`
+- **Current hardened Price Guard contract:** `CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM`
 - **Network:** Stellar Testnet
-- **Read function:** `guard_btc()`
-- **Upload transaction:** [`0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816`](https://stellar.expert/explorer/testnet/tx/0f576db97a886834dd3935dfe83386b3543c3f18dfb7d8d66759c7e2279d4816)
-- **Contract creation transaction:** [`70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0`](https://stellar.expert/explorer/testnet/tx/70d64242a8681da3726860ad0508ada747b2e9e3f93e86176164c3cc65d4c6d0)
-- **Contract explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY)
-- **Current LendingGuard consumer contract:** `CBNSPSWU2HXBDMR4ZKN6BW7QFVB23FO6JIV6WWKIIRY7C7HC5UHV5NOH`
-- **Consumer functions:** `safe_median(price_guard)` and `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` — return the median only for `Safe`, otherwise `UnsafePrice`.
-- **Current consumer upload transaction:** [`79c3dc785b4904734c158cb4bb024c9f6fb946c7c645a997a01ca7f313f33efc`](https://stellar.expert/explorer/testnet/tx/79c3dc785b4904734c158cb4bb024c9f6fb946c7c645a997a01ca7f313f33efc)
-- **Current consumer creation transaction:** [`41b2bdafafa24e1dddaf93ddad13e28280f9c197bd7ae3da690a1b5810cb2d40`](https://stellar.expert/explorer/testnet/tx/41b2bdafafa24e1dddaf93ddad13e28280f9c197bd7ae3da690a1b5810cb2d40)
-- **Current consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CBNSPSWU2HXBDMR4ZKN6BW7QFVB23FO6JIV6WWKIIRY7C7HC5UHV5NOH)
-- **Initial consumer deployment:** `CDYJMI7MNWRJ4Z57ATKLH6VZCH3MQT4YIIJWSCM623LHIZCVPPUH46OS`; its earlier invocation evidence is retained below.
+- **Read functions:** `guard_btc()` and `guard_btc_with_oracles(...)`; Chainlink decimals are read from the feed.
+- **Upload transaction:** [`838321b912f95a573996967742893d82535c4566b29e3bf896f2fdf667d4fb33`](https://stellar.expert/explorer/testnet/tx/838321b912f95a573996967742893d82535c4566b29e3bf896f2fdf667d4fb33)
+- **Contract creation transaction:** [`5445724d793f7b064e44f8b6ed49a0ca88504b994a537268dd22c04bcaffccab`](https://stellar.expert/explorer/testnet/tx/5445724d793f7b064e44f8b6ed49a0ca88504b994a537268dd22c04bcaffccab)
+- **Contract explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM)
+- **Current hardened LendingGuard consumer contract:** `CCVFM4YSIHVBH5ZXE4CZSTPF6HACGF2LLRIAREX6HUYS2ZSB2J23JAV2`
+- **Consumer functions:** `safe_median(price_guard)` and `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` — return the median only for a valid, fresh `Safe` report; unsafe reports return `UnsafePrice`, malformed Safe reports return `InvalidReport`.
+- **Current consumer upload transaction:** [`60e08f66af33dd6a37054a44428b39faf17b7d5f1594f3669d78f8afd0c10b03`](https://stellar.expert/explorer/testnet/tx/60e08f66af33dd6a37054a44428b39faf17b7d5f1594f3669d78f8afd0c10b03)
+- **Current consumer creation transaction:** [`8e4fed9a891d5767ca23093d34512071028210da4d412da154653d32b329517b`](https://stellar.expert/explorer/testnet/tx/8e4fed9a891d5767ca23093d34512071028210da4d412da154653d32b329517b)
+- **Current consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCVFM4YSIHVBH5ZXE4CZSTPF6HACGF2LLRIAREX6HUYS2ZSB2J23JAV2)
+- Previous deployments and their invocation evidence are retained in [`demo/`](demo/).
 
-The Price Guard and current consumer creation transactions were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6513289` and current LendingGuard in ledger `6529797`.
+The current Price Guard and consumer creation transactions were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6529984` and LendingGuard in ledger `6529988`.
 
 ### Real invocation evidence
 
-- [Price Guard `guard_btc()` invocation](https://stellar.expert/explorer/testnet/tx/19edd18edede0332dca5450b4918790e7077f8874de29951a8e398b1fb3418cf): **Successful**, ledger `6529351`, returned `Safe`.
-- [Initial LendingGuard `safe_median()` invocation](https://stellar.expert/explorer/testnet/tx/ad6063894d06a6a1abbd130a0d57a6ba9052d9cff14363085d86ba661c70793b): **Successful**, ledger `6529357`, returned median `4966904002341`.
-- [Current LendingGuard `safe_median_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/a71a7e20bddbf8dd01cdae48534e0f12a08624ce6edbc73ad86bf335aec6ec1b): **Successful**, ledger `6529800`, returned median `4975663628416` using explicit oracle addresses.
+- [Current Price Guard `guard_btc()` invocation](https://stellar.expert/explorer/testnet/tx/3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc): **Successful**, ledger `6529986`, returned `Safe` with feed-reported Chainlink decimals.
+- [Current LendingGuard `safe_median_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee): **Successful**, ledger `6529990`, returned median `4975239054308` after report validation.
 
-These are separate real submitted Testnet transactions. The dashboard itself still uses RPC simulation and does not submit transactions. Machine-readable snapshots are in [`demo/onchain-guard.json`](demo/onchain-guard.json), [`demo/onchain-lending-guard.json`](demo/onchain-lending-guard.json), and [`demo/onchain-lending-guard-with-oracles.json`](demo/onchain-lending-guard-with-oracles.json).
+These are separate real submitted Testnet transactions. The dashboard itself still uses RPC simulation and does not submit transactions. Current machine-readable snapshots are in [`demo/onchain-guard-hardened.json`](demo/onchain-guard-hardened.json) and [`demo/onchain-lending-guard-hardened.json`](demo/onchain-lending-guard-hardened.json); earlier snapshots remain in the same directory.
 
 The included Node server simulates `guard_btc()` through Stellar RPC. Simulation is read-only: it does not require a wallet, signature, or transaction fee.
 
@@ -51,7 +50,7 @@ The included Node server simulates `guard_btc()` through Stellar RPC. Simulation
 | Provider | Testnet contract | Feed / interface |
 | --- | --- | --- |
 | Reflector | `CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63` | `lastprice(Asset::Other("BTC"))`, SEP-40 |
-| Chainlink | `CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4` | `latest_round(BTC/USD data_id, 18)` |
+| Chainlink | `CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4` | `decimals(data_id)` and `latest_round(data_id, decimals)` |
 | RedStone | `CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L` | `read_price_data()` for BTC/USD |
 
 Chainlink BTC/USD Feed ID (without `0x`):
@@ -183,7 +182,7 @@ To inspect the read-only result with the CLI, use any funded Testnet public acco
 
 ```bash
 stellar contract invoke \
-  --id CBVNBWDFNHOKF7SPWU6WAOEHR54UOEHCXOXS4UL7OUYG7WT5PKA6DGRY \
+  --id CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM \
   --source-account YOUR_TESTNET_PUBLIC_KEY \
   --network testnet \
   --send=no \
@@ -208,12 +207,12 @@ A non-safe status is a deliberate protection result, not a hidden failure. The d
 ## MVP limitations and security notes
 
 - Testnet only; no mainnet deployment is claimed.
-- `LendingGuard` supports both the default `guard_btc()` and explicit-oracle `guard_btc_with_oracles()` entrypoints. Caller-supplied guard and oracle addresses still need to be pinned and validated for a production integration.
+- `LendingGuard` validates report structure, aggregation fields, ledger timestamp and freshness before returning a Safe median. Caller-supplied guard and oracle addresses still need to be pinned and validated for a production integration.
 - BTC/USD is the initial use case. Asset-specific feed IDs still need configuration for other pairs.
 - Thresholds are configurable in source and visible in the report; they are not a substitute for a protocol-specific risk review.
 - The contract is read-only and does not custody assets. It is not a complete lending protocol.
 - Public Testnet oracle data can be delayed or unavailable. The demo reports RPC/simulation errors rather than inventing prices.
-- RedStone's package timestamp is milliseconds and is converted to seconds for the report. Reflector supplies its own decimal precision; Chainlink uses 18 decimals for this feed.
+- RedStone's package timestamp is milliseconds and is converted to seconds for the report. Reflector and Chainlink decimal precision is read from their contracts rather than hardcoded.
 - The contract interfaces are minimal interfaces for the public providers; see the linked provider documentation for full specifications.
 
 ## Submission pitch and demo script

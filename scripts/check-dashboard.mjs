@@ -21,9 +21,8 @@ for (const required of [
   '/api/lending-guard',
   'RPC simulation',
   'Real on-chain invocation evidence',
-  '19edd18edede0332dca5450b4918790e7077f8874de29951a8e398b1fb3418cf',
-  'ad6063894d06a6a1abbd130a0d57a6ba9052d9cff14363085d86ba661c70793b',
-  'a71a7e20bddbf8dd01cdae48534e0f12a08624ce6edbc73ad86bf335aec6ec1b',
+  '3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc',
+  '267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee',
 ]) {
   if (!html.includes(required)) {
     throw new Error(`Missing dashboard endpoint or disclosure: ${required}`);
