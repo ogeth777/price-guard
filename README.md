@@ -113,6 +113,12 @@ npm start
 
 Then open the local server URL shown in your terminal (by default port `3000`). The browser code uses relative `/api/...` URLs; it does not depend on a hardcoded localhost backend.
 
+To check the dashboard inline JavaScript and required API/disclosure markers:
+
+```bash
+npm run check:dashboard
+```
+
 A public Vercel deployment is available at **https://price-guard-dashboard.vercel.app**. It serves the same dashboard and live Testnet API, including `/api/lending-guard`.
 
 ### Demo video

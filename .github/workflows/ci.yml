@@ -44,5 +44,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Check server syntax
-        run: node --check server.mjs
+      - name: Check server and dashboard
+        run: |
+          node --check server.mjs
+          node --check api/index.mjs
+          npm run check:dashboard
