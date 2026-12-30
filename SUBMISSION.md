@@ -44,7 +44,8 @@ The project focuses on a narrow, verifiable workflow:
 - LendingGuard upload transaction: `585c10dce7f32a73d02c7e845ae3a661c3be50d97e881984cd91921b9eefab4e`
 - LendingGuard creation transaction: `be7963980622190da64ce4a48d27b3925e587272dcf42f814983ab56bad5ebdc`
 - Demo video: `demo/price-guard-demo.mp4`
-- Dashboard: run `npm install && npm start` in the repository.
+- Public dashboard: https://price-guard-dashboard.vercel.app
+- Local dashboard: run `npm install && npm start` in the repository.
 - Tests: `cd contracts/price_guard && cargo test --workspace`
 
 ## 60-second demo script

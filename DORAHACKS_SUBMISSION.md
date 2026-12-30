@@ -37,8 +37,10 @@ The 30-second captioned video includes real `Safe` and `Stale` Testnet snapshots
 ## Live demo URL (optional)
 
 ```text
-No public demo URL. Run npm install && npm start in the repository to open the local dashboard. The dashboard also exposes GET /api/lending-guard for the on-chain consumer check.
+https://price-guard-dashboard.vercel.app
 ```
+
+The public Vercel dashboard exposes live `guard_btc()` and `safe_median()` simulations through `/api/guard` and `/api/lending-guard`. Local instructions: `npm install && npm start`.
 
 ## Team / author
 
@@ -58,7 +60,7 @@ The contract returns an explicit Safe, Stale, Dispersion or Invalid report. Pric
 
 LendingGuard is an on-chain consumer example. Its safe_median() function calls Price Guard directly and returns the median only when the report is Safe. Stale, Dispersion and Invalid reports return UnsafePrice, giving a lending or trading protocol a simple blocking primitive.
 
-The included dashboard calls the deployed contract through Stellar RPC simulation. Judges can inspect the live report without a wallet, signature or real funds. The repository also includes a captioned demo video, real RPC snapshots and GitHub Actions CI.
+The included dashboard calls the deployed contract through Stellar RPC simulation. Judges can inspect the live report at https://price-guard-dashboard.vercel.app without a wallet, signature or real funds. The repository also includes a captioned demo video, real RPC snapshots and GitHub Actions CI.
 
 MVP scope: Stellar Testnet, BTC/USD, a 1% dispersion threshold and a 2-hour Testnet freshness threshold. Public Testnet oracle feeds can be delayed; a stale result is intentionally displayed rather than hidden.
 ```

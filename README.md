@@ -84,6 +84,8 @@ price-guard/
 │   └── contracts/
 │       ├── price_guard/         # aggregation and guard logic
 │       └── lending_guard/       # on-chain DeFi consumer example
+├── api/index.mjs                # Vercel serverless handler
+├── vercel.json                  # Vercel static + API routing
 ├── demo/                        # captioned MP4 and real RPC snapshots
 ├── public/index.html            # self-contained dashboard (no CDN)
 ├── server.mjs                   # Node HTTP server + Stellar RPC simulation
@@ -108,6 +110,8 @@ npm start
 ```
 
 Then open the local server URL shown in your terminal (by default port `3000`). The browser code uses relative `/api/...` URLs; it does not depend on a hardcoded localhost backend.
+
+A public Vercel deployment is available at **https://price-guard-dashboard.vercel.app**. It serves the same dashboard and live Testnet API, including `/api/lending-guard`.
 
 ### Demo video
 
