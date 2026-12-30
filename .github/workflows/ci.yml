@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rust-contracts:
+    name: Rust contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Rust and Wasm target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+          components: rustfmt
+      - name: Check formatting
+        working-directory: contracts/price_guard
+        run: cargo fmt --all -- --check
+      - name: Run contract tests
+        working-directory: contracts/price_guard
+        env:
+          CARGO_PROFILE_TEST_DEBUG: 0
+          CARGO_BUILD_JOBS: 2
+        run: cargo test --workspace
+      - name: Build Wasm contracts
+        working-directory: contracts/price_guard
+        run: cargo build --workspace --release --target wasm32v1-none
+
+  dashboard:
+    name: Dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Check server syntax
+        run: node --check server.mjs
