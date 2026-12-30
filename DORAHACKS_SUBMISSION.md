@@ -23,7 +23,7 @@ Stellar Hacks: Full Orbit
 ## Public repository URL
 
 ```text
-[PASTE_YOUR_PUBLIC_GITHUB_REPOSITORY_URL]
+https://github.com/ogeth777/price-guard
 ```
 
 ## Live demo URL (optional)
