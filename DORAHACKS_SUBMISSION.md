@@ -29,6 +29,12 @@ https://github.com/ogeth777/price-guard
 Live dashboard:
 https://price-guard-dashboard.vercel.app
 
+Offline fixture demo (synthetic; not on-chain evidence):
+https://price-guard-dashboard.vercel.app/offline.html
+
+Integration guide:
+https://github.com/ogeth777/price-guard/blob/main/INTEGRATION.md
+
 Demo video (optional):
 https://github.com/ogeth777/price-guard/blob/main/demo/price-guard-demo.mp4
 ```

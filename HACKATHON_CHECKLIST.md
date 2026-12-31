@@ -12,7 +12,7 @@ This is a project evidence checklist, not an official DoraHacks ruling or a guar
 | Consumer risk-policy hardening | **Implemented and deployed on Testnet.** LendingGuard enforces pinned 100 bps / 7,200 second thresholds instead of trusting report-supplied values; regression tests cover inflated and deflated thresholds. |
 | Real on-chain evidence | **Implemented.** Current Price Guard invocations are Successful in ledgers `6530625`–`6530626`; hardened LendingGuard invocations are Successful in ledgers `6538370` and `6538372`; deployment upload/create transactions and read-only negative simulations are recorded in `demo/onchain-current.json`. |
 | Tests and reproducible builds | **Implemented in source and CI workflow.** Both optimized Wasm builds were reproduced locally with deployed hashes. The local full Rust suite passed with resource limits: 22/22 tests (14 LendingGuard + 8 Price Guard). GitHub Actions runs the full Rust suite, Wasm builds and dashboard/offline/config checks. |
-| Live dashboard and config verification | **Implemented in source.** Local `/api/config` returned `configVerification.status=verified` with matching pins and thresholds; `/api/guard`, `/api/lending-guard`, and `/api/lending-guard?mode=oracles` returned HTTP 200 during verification. Simulation responses include `submitted: false`. The public deployment must be refreshed to include the latest server/dashboard changes. |
+| Live dashboard and config verification | **Implemented and published.** Local and public `/api/config` returned `configVerification.status=verified` with matching pins and thresholds; `/api/guard`, `/api/lending-guard`, and `/api/lending-guard?mode=oracles` returned HTTP 200 during verification. Simulation responses include `submitted: false`. The public Vercel deployment and CI were checked after the server/dashboard update. |
 | Offline fixture demo | **Included in source.** `public/offline.html` provides Safe, Stale, Dispersion, Invalid and malformed-Safe fixtures with expected consumer outcomes. It is explicitly synthetic and not RPC or on-chain evidence; `npm run check:dashboard` checks all five scenarios. |
 | Demo video | **Included.** `demo/price-guard-demo.mp4` is a captioned 30-second demo generated from historical RPC snapshots; it is not represented as a recording of a submitted transaction. |
 | Submission documentation | **Included.** `README.md`, `SUBMISSION.md`, `DORAHACKS_SUBMISSION.md`, `demo/README.md`, and the current machine-readable manifest document scope, limitations, IDs and transaction evidence. |
@@ -24,4 +24,6 @@ This is a project evidence checklist, not an official DoraHacks ruling or a guar
 
 - Repository: https://github.com/ogeth777/price-guard
 - Dashboard: https://price-guard-dashboard.vercel.app
+- Offline fixture demo (synthetic; not on-chain evidence): https://price-guard-dashboard.vercel.app/offline.html
+- Integration guide: https://github.com/ogeth777/price-guard/blob/main/INTEGRATION.md
 - Current evidence: `demo/onchain-current.json`
