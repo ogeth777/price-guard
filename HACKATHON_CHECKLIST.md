@@ -1,0 +1,25 @@
+# Hackathon submission criteria audit
+
+This is a project evidence checklist, not an official DoraHacks ruling or a guarantee of placement.
+
+| Criterion | Evidence and honest status |
+| --- | --- |
+| Working Stellar smart contract | **Implemented on Stellar Testnet.** Price Guard `CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH`; LendingGuard `CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH`. |
+| Multi-oracle aggregation | **Implemented.** Reflector, Chainlink and RedStone BTC/USD quotes are normalized to 8 decimals and aggregated with a median. |
+| Freshness and dispersion protection | **Implemented.** The report exposes `Safe`, `Stale`, `Dispersion` or `Invalid`, source timestamps, deviation and thresholds. The MVP uses 100 bps and 7,200 seconds; these are Testnet settings, not a production risk recommendation. |
+| Composable DeFi integration | **Implemented as an example, not an adopted protocol.** LendingGuard calls the pinned Price Guard and returns a median only for a validated fresh `Safe` report. It is not a complete lending protocol. |
+| Verifiable configuration | **Implemented.** `PriceGuard.config()` and `LendingGuard.config()` expose compile-time pins. Explicit entrypoints reject substituted addresses with `InvalidOracle` and `InvalidAddress`. |
+| Real on-chain evidence | **Implemented.** Four separate real Testnet invocations are Successful in ledgers `6530625`–`6530628`; deployment upload/create transactions and read-only negative simulations are recorded in `demo/onchain-current.json`. |
+| Tests and reproducible builds | **Implemented in source and CI workflow.** Both optimized Wasm builds were reproduced locally with the deployed hashes. The full Rust test suite is run by GitHub Actions; local memory-constrained test runs are not represented as passing. |
+| Live dashboard | **Implemented.** Local `/api/config`, `/api/guard`, `/api/lending-guard`, and `/api/lending-guard?mode=oracles` routes returned HTTP 200 during verification. Dashboard API calls use RPC simulation and do not submit transactions. See the public URL for the currently published state. |
+| Demo video | **Included.** `demo/price-guard-demo.mp4` is a captioned 30-second demo generated from historical RPC snapshots; it is not represented as a recording of a submitted transaction. |
+| Submission documentation | **Included.** `README.md`, `SUBMISSION.md`, `DORAHACKS_SUBMISSION.md`, `demo/README.md`, and the current machine-readable manifest document scope, limitations, IDs and transaction evidence. |
+| Mainnet / production integration | **Not claimed.** Other networks and configurations require a separately reviewed redeployment and fresh invocation evidence. |
+| Real-world adoption | **Not claimed.** LendingGuard is deployed consumer example code, not evidence of adoption by another protocol. |
+| DoraHacks approval or guaranteed placement | **Not independently verified and not claimed.** Any user-reported approval remains separate from this technical checklist. |
+
+## Public links
+
+- Repository: https://github.com/ogeth777/price-guard
+- Dashboard: https://price-guard-dashboard.vercel.app
+- Current evidence: `demo/onchain-current.json`
