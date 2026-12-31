@@ -1,6 +1,6 @@
 {
   "network": "testnet",
-  "note": "Current pinned Testnet deployment and real submitted transactions verified on Stellar Expert. Configuration and negative checks are read-only RPC simulations marked submitted=false. Dashboard API results are separate RPC simulations.",
+  "note": "Current pinned Testnet deployment and real submitted transactions verified on Stellar Expert. The hardened LendingGuard replaces the previous consumer; previous deployment evidence is retained under previous_lending_guard. Configuration and negative checks are read-only RPC simulations marked submitted=false. Dashboard API results are separate RPC simulations.",
   "price_guard": {
     "contract_id": "CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH",
     "wasm_hash": "fdc80b09f0a123b5031fbe67bb4336ae0c372c4279bbd4a4bf1fc26926ad8fe2",
@@ -74,6 +74,77 @@
     }
   },
   "lending_guard": {
+    "contract_id": "CDMFIOZ6GZYF7KHLDDJAFMWFMFQ4LYS4B2VAELGMW6TTZE6EWKTRKBHK",
+    "wasm_hash": "82c95ff385ccd40e920ae19706084f280d433690c5757ff84fb864c712d5fedb",
+    "wasm_upload_transaction_hash": "c6082b933b44a0f59e95d62db9eddad0702c00320d554913d265c18b948c25a1",
+    "wasm_upload_explorer_url": "https://stellar.expert/explorer/testnet/tx/c6082b933b44a0f59e95d62db9eddad0702c00320d554913d265c18b948c25a1",
+    "contract_creation_transaction_hash": "781d5e2055e0722cde9954d2569ae6c478be2ba456177a2a5076ab108ae7daa5",
+    "contract_creation_explorer_url": "https://stellar.expert/explorer/testnet/tx/781d5e2055e0722cde9954d2569ae6c478be2ba456177a2a5076ab108ae7daa5",
+    "wasm_upload": {
+      "status": "Successful",
+      "ledger": 6538366,
+      "processed_at_utc": "2026-12-31T11:11:32Z"
+    },
+    "contract_creation": {
+      "status": "Successful",
+      "ledger": 6538367,
+      "processed_at_utc": "2026-12-31T11:11:37Z"
+    },
+    "config": {
+      "price_guard": "CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH",
+      "reflector": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+      "chainlink": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
+      "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L"
+    },
+    "config_verification": {
+      "method": "RPC simulation",
+      "submitted": false,
+      "matches_contract_config": true
+    },
+    "risk_policy": {
+      "max_deviation_bps": 100,
+      "max_age_seconds": 7200,
+      "enforced_by_consumer": true,
+      "non_pinned_report_thresholds": "InvalidReport"
+    },
+    "invocations": [
+      {
+        "function": "safe_median",
+        "transaction_hash": "62990d62b7808ab7e4ceafc3129d20c1d7d0bf321869dcef68e001dd861e970e",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/62990d62b7808ab7e4ceafc3129d20c1d7d0bf321869dcef68e001dd861e970e",
+        "status": "Successful",
+        "ledger": 6538370,
+        "processed_at_utc": "2026-12-31T11:11:52Z",
+        "result_median_price": "5089089839205"
+      },
+      {
+        "function": "safe_median_with_oracles",
+        "transaction_hash": "436de224d31dff01ddeca9fb798de07f7c3f53e4575cda98f10cb00b8f0a694d",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/436de224d31dff01ddeca9fb798de07f7c3f53e4575cda98f10cb00b8f0a694d",
+        "status": "Successful",
+        "ledger": 6538372,
+        "processed_at_utc": "2026-12-31T11:12:02Z",
+        "result_median_price": "5089089839205"
+      }
+    ],
+    "negative_simulations": [
+      {
+        "function": "safe_median",
+        "substituted_price_guard": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
+        "error": "Error(Contract, #3)",
+        "result": "InvalidAddress",
+        "submitted": false
+      },
+      {
+        "function": "safe_median_with_oracles",
+        "substituted_reflector": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
+        "error": "Error(Contract, #3)",
+        "result": "InvalidAddress",
+        "submitted": false
+      }
+    ]
+  },
+  "previous_lending_guard": {
     "contract_id": "CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH",
     "wasm_hash": "9fb14b459a8363982f31de88245d588be7f550328405396a6db2dcdab46bafdc",
     "wasm_upload_transaction_hash": "6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd",

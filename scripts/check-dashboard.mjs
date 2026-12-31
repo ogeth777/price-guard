@@ -27,8 +27,8 @@ for (const required of [
   'InvalidAddress',
   '3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696',
   'afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596',
-  '3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f',
-  'bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086',
+  '62990d62b7808ab7e4ceafc3129d20c1d7d0bf321869dcef68e001dd861e970e',
+  '436de224d31dff01ddeca9fb798de07f7c3f53e4575cda98f10cb00b8f0a694d',
 ]) {
   if (!html.includes(required)) {
     throw new Error(`Missing dashboard endpoint or disclosure: ${required}`);

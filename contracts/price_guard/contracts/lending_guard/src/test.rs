@@ -14,29 +14,31 @@ fn test_env() -> Env {
     env
 }
 
-fn report(env: &Env, status: GuardStatus) -> GuardReport {
+fn report_with_timestamps(env: &Env, status: GuardStatus, timestamps: [u64; 3]) -> GuardReport {
     let now = env.ledger().timestamp();
     let quotes = vec![
         &env,
         PriceQuote {
             provider: Symbol::new(env, "Reflector"),
             price: 4_800_000_000,
-            timestamp: now - 60,
+            timestamp: timestamps[0],
             source_decimals: 14,
         },
         PriceQuote {
             provider: Symbol::new(env, "Chainlink"),
             price: 4_810_000_000,
-            timestamp: now - 120,
+            timestamp: timestamps[1],
             source_decimals: 18,
         },
         PriceQuote {
             provider: Symbol::new(env, "RedStone"),
             price: 4_790_000_000,
-            timestamp: now - 180,
+            timestamp: timestamps[2],
             source_decimals: 8,
         },
     ];
+    let oldest_timestamp = timestamps[0].min(timestamps[1]).min(timestamps[2]);
+    let newest_timestamp = timestamps[0].max(timestamps[1]).max(timestamps[2]);
     GuardReport {
         asset: Symbol::new(env, "BTC"),
         quotes,
@@ -45,12 +47,17 @@ fn report(env: &Env, status: GuardStatus) -> GuardReport {
         max_price: 4_810_000_000,
         deviation_bps: 41,
         max_deviation_bps: 100,
-        oldest_timestamp: now - 180,
-        newest_timestamp: now - 60,
+        oldest_timestamp,
+        newest_timestamp,
         checked_at: now,
         max_age_seconds: 7_200,
         status,
     }
+}
+
+fn report(env: &Env, status: GuardStatus) -> GuardReport {
+    let now = env.ledger().timestamp();
+    report_with_timestamps(env, status, [now - 60, now - 120, now - 180])
 }
 
 fn pinned_address(env: &Env, value: &str) -> Address {
@@ -146,11 +153,84 @@ fn rejects_inconsistent_safe_report() {
 #[test]
 fn rejects_stale_safe_report() {
     let env = test_env();
-    let mut stale = report(&env, GuardStatus::Safe);
-    stale.max_age_seconds = 1;
+    let stale = report_with_timestamps(
+        &env,
+        GuardStatus::Safe,
+        [NOW - 7_201, NOW - 7_201, NOW - 7_201],
+    );
     assert_eq!(
         median_if_safe(&env, &stale),
         Err(ConsumerError::UnsafePrice)
+    );
+}
+
+#[test]
+fn rejects_non_pinned_report_thresholds() {
+    let env = test_env();
+    for (max_deviation_bps, max_age_seconds) in
+        [(u32::MAX, 7_200), (100, u64::MAX), (1, 7_200), (100, 1)]
+    {
+        let mut malformed = report(&env, GuardStatus::Safe);
+        malformed.max_deviation_bps = max_deviation_bps;
+        malformed.max_age_seconds = max_age_seconds;
+        assert_eq!(
+            median_if_safe(&env, &malformed),
+            Err(ConsumerError::InvalidReport)
+        );
+    }
+}
+
+#[test]
+fn inflated_dispersion_threshold_cannot_bypass_guard() {
+    let env = test_env();
+    let now = env.ledger().timestamp();
+    let mut malformed = report(&env, GuardStatus::Safe);
+    malformed.quotes = vec![
+        &env,
+        PriceQuote {
+            provider: Symbol::new(&env, "Reflector"),
+            price: 4_800_000_000,
+            timestamp: now - 60,
+            source_decimals: 14,
+        },
+        PriceQuote {
+            provider: Symbol::new(&env, "Chainlink"),
+            price: 4_900_000_000,
+            timestamp: now - 120,
+            source_decimals: 18,
+        },
+        PriceQuote {
+            provider: Symbol::new(&env, "RedStone"),
+            price: 4_700_000_000,
+            timestamp: now - 180,
+            source_decimals: 8,
+        },
+    ];
+    malformed.min_price = 4_700_000_000;
+    malformed.max_price = 4_900_000_000;
+    malformed.median_price = 4_800_000_000;
+    malformed.deviation_bps = 416;
+    malformed.max_deviation_bps = u32::MAX;
+
+    assert_eq!(
+        median_if_safe(&env, &malformed),
+        Err(ConsumerError::InvalidReport)
+    );
+}
+
+#[test]
+fn inflated_freshness_threshold_cannot_bypass_guard() {
+    let env = test_env();
+    let mut malformed = report_with_timestamps(
+        &env,
+        GuardStatus::Safe,
+        [NOW - 7_201, NOW - 7_201, NOW - 7_201],
+    );
+    malformed.max_age_seconds = u64::MAX;
+
+    assert_eq!(
+        median_if_safe(&env, &malformed),
+        Err(ConsumerError::InvalidReport)
     );
 }
 

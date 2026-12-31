@@ -27,21 +27,21 @@ The project is deliberately scoped as a working MVP rather than an unfinished mo
 - **Upload transaction:** [`8c961f17b6ef29825af6eb12b1aebab553151c7bdb39cea5595f236633025636`](https://stellar.expert/explorer/testnet/tx/8c961f17b6ef29825af6eb12b1aebab553151c7bdb39cea5595f236633025636)
 - **Contract creation transaction:** [`7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209`](https://stellar.expert/explorer/testnet/tx/7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209)
 - **Contract explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH)
-- **Current pinned LendingGuard consumer contract:** `CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH`
-- **Consumer functions:** `config()`, `safe_median(price_guard)` and `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` — return the median only for a valid, fresh `Safe` report; unsafe reports return `UnsafePrice`, malformed Safe reports return `InvalidReport`, and substituted guard/oracle addresses return `InvalidAddress`.
-- **Current consumer upload transaction:** [`6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd`](https://stellar.expert/explorer/testnet/tx/6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd)
-- **Current consumer creation transaction:** [`fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3`](https://stellar.expert/explorer/testnet/tx/fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3)
-- **Current consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH)
-- Previous deployments and their invocation evidence are retained in [`demo/`](demo/).
+- **Current hardened LendingGuard consumer contract:** `CDMFIOZ6GZYF7KHLDDJAFMWFMFQ4LYS4B2VAELGMW6TTZE6EWKTRKBHK`
+- **Consumer functions:** `config()`, `safe_median(price_guard)` and `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` — return the median only for a valid, fresh `Safe` report; unsafe reports return `UnsafePrice`, malformed Safe reports or non-pinned risk thresholds return `InvalidReport`, and substituted guard/oracle addresses return `InvalidAddress`.
+- **Current hardened consumer upload transaction:** [`c6082b933b44a0f59e95d62db9eddad0702c00320d554913d265c18b948c25a1`](https://stellar.expert/explorer/testnet/tx/c6082b933b44a0f59e95d62db9eddad0702c00320d554913d265c18b948c25a1)
+- **Current hardened consumer creation transaction:** [`781d5e2055e0722cde9954d2569ae6c478be2ba456177a2a5076ab108ae7daa5`](https://stellar.expert/explorer/testnet/tx/781d5e2055e0722cde9954d2569ae6c478be2ba456177a2a5076ab108ae7daa5)
+- **Current hardened consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CDMFIOZ6GZYF7KHLDDJAFMWFMFQ4LYS4B2VAELGMW6TTZE6EWKTRKBHK)
+- Previous deployments and their invocation evidence are retained in [`demo/`](demo/); the previous consumer is preserved under `previous_lending_guard` in the current manifest.
 
-The current Price Guard and consumer creation transactions were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6530616` and LendingGuard in ledger `6530621`.
+The current Price Guard and consumer creation transactions were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6530616` and hardened LendingGuard in ledger `6538367`.
 
 ### Real invocation evidence
 
 - [Current Price Guard `guard_btc()` invocation](https://stellar.expert/explorer/testnet/tx/3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696): **Successful**, ledger `6530625`, returned `Safe` with median `5074748400000` and feed-reported Chainlink decimals.
 - [Current Price Guard `guard_btc_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596): **Successful**, ledger `6530626`, returned the same `Safe` median after pinned-oracle validation.
-- [Current pinned LendingGuard `safe_median()` invocation](https://stellar.expert/explorer/testnet/tx/3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f): **Successful**, ledger `6530627`, returned median `5074748400000` after pinned-address and report validation through the default Price Guard entrypoint.
-- [Current pinned LendingGuard `safe_median_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086): **Successful**, ledger `6530628`, returned median `5074748400000` after pinned guard/oracle and report validation through the explicit-oracle entrypoint.
+- [Current hardened LendingGuard `safe_median()` invocation](https://stellar.expert/explorer/testnet/tx/62990d62b7808ab7e4ceafc3129d20c1d7d0bf321869dcef68e001dd861e970e): **Successful**, ledger `6538370`, returned median `5089089839205` after pinned-address and report validation through the default Price Guard entrypoint.
+- [Current hardened LendingGuard `safe_median_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/436de224d31dff01ddeca9fb798de07f7c3f53e4575cda98f10cb00b8f0a694d): **Successful**, ledger `6538372`, returned median `5089089839205` after pinned guard/oracle and report validation through the explicit-oracle entrypoint.
 
 These are separate real submitted Testnet transactions. The dashboard itself still uses RPC simulation and does not submit transactions. The current machine-readable manifest is [`demo/onchain-current.json`](demo/onchain-current.json); earlier snapshots remain in the same directory.
 
@@ -143,7 +143,7 @@ A public Vercel deployment is available at **https://price-guard-dashboard.verce
 
 ### Demo video
 
-[Watch the 30-second captioned demo](demo/price-guard-demo.mp4). It includes RPC snapshots of `Safe` and `Stale` Testnet reports and a simulated `LendingGuard.safe_median()` result. The dashboard and demo generator do not submit on-chain transactions. Snapshot JSON files and the generator are in [`demo/`](demo/).
+[Watch the 30-second captioned demo](demo/price-guard-demo.mp4). It includes historical RPC snapshots of `Safe` and `Stale` Testnet reports and a simulated `LendingGuard.safe_median()` result; it may show earlier deployment IDs, so use `demo/onchain-current.json` for current IDs. The dashboard and demo generator do not submit on-chain transactions. Snapshot JSON files and the generator are in [`demo/`](demo/).
 
 Useful environment variables:
 
@@ -220,7 +220,7 @@ The contract returns:
 
 A non-safe status is a deliberate protection result, not a hidden failure. The dashboard displays the underlying quotes so judges can verify the calculation.
 
-`LendingGuard.safe_median(price_guard)` calls the default report entrypoint on-chain. `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` calls the explicit entrypoint with the pinned Testnet oracle contracts. Both validate addresses and the report, and return `median_price` only for a valid, fresh `Safe` report; `Stale`, `Dispersion`, and `Invalid` return `UnsafePrice`, malformed Safe reports return `InvalidReport`, and substituted addresses return `InvalidAddress`, giving a DeFi consumer a simple blocking primitive.
+`LendingGuard.safe_median(price_guard)` calls the default report entrypoint on-chain. `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` calls the explicit entrypoint with the pinned Testnet oracle contracts. Both validate addresses, report structure, aggregation fields, ledger timestamp, freshness and pinned risk thresholds, and return `median_price` only for a valid, fresh `Safe` report; `Stale`, `Dispersion`, and `Invalid` return `UnsafePrice`, malformed Safe reports or non-pinned thresholds return `InvalidReport`, and substituted addresses return `InvalidAddress`, giving a DeFi consumer a simple blocking primitive.
 
 ## MVP limitations and security notes
 

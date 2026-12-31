@@ -16,7 +16,7 @@ The contract reads three public oracle contracts directly on Stellar Testnet:
 
 It normalizes each provider's decimal precision to 8 places, calculates the median, measures max/min dispersion in basis points, and checks the age of every quote. The result is an explicit `Safe`, `Stale`, `Dispersion`, or `Invalid` report. Prices are never supplied by the caller, and the contract does not custody or move assets.
 
-The included dashboard calls the deployed contract through Stellar RPC simulation, so judges can inspect the live report without a wallet or signature. `LendingGuard.safe_median()` and `safe_median_with_oracles()` provide on-chain consumer examples: they validate the pinned guard/oracle addresses and return the median only for a valid, fresh `Safe` report, return `UnsafePrice` for unsafe reports, reject malformed Safe reports with `InvalidReport`, and reject substituted addresses with `InvalidAddress`. `LendingGuard.config()` exposes the Testnet pins.
+The included dashboard calls the deployed contract through Stellar RPC simulation, so judges can inspect the live report without a wallet or signature. `LendingGuard.safe_median()` and `safe_median_with_oracles()` provide on-chain consumer examples: they validate the pinned guard/oracle addresses, report structure, aggregation fields, ledger timestamp, freshness and pinned risk thresholds, and return the median only for a valid, fresh `Safe` report. They return `UnsafePrice` for unsafe reports, reject malformed Safe reports or non-pinned thresholds with `InvalidReport`, and reject substituted addresses with `InvalidAddress`. `LendingGuard.config()` exposes the Testnet pins.
 
 The repository includes Rust unit tests, provider interfaces, deployment transaction hashes, GitHub Actions CI, real RPC snapshots and a 30-second captioned demo video: `demo/price-guard-demo.mp4`.
 
@@ -38,17 +38,17 @@ The project focuses on a narrow, verifiable workflow:
 ## Judge verification
 
 - Current pinned Price Guard contract: `CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH`
-- Current pinned LendingGuard consumer contract: `CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH`
+- Current hardened LendingGuard consumer contract: `CDMFIOZ6GZYF7KHLDDJAFMWFMFQ4LYS4B2VAELGMW6TTZE6EWKTRKBHK`
 - Network: Stellar Testnet
 - Real Price Guard `guard_btc()` invocation: [transaction `3c4bf652…696`](https://stellar.expert/explorer/testnet/tx/3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696), Successful in ledger `6530625`, returned `Safe` with median `5074748400000`
 - Real Price Guard `guard_btc_with_oracles()` invocation: [transaction `afbb28ae…596`](https://stellar.expert/explorer/testnet/tx/afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596), Successful in ledger `6530626`, returned the same `Safe` median after pinned-oracle validation
-- Real pinned LendingGuard `safe_median()` invocation: [transaction `3f0a1dc6…03f`](https://stellar.expert/explorer/testnet/tx/3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f), Successful in ledger `6530627`, returned median `5074748400000`
-- Real pinned LendingGuard `safe_median_with_oracles()` invocation: [transaction `bfeb981a…086`](https://stellar.expert/explorer/testnet/tx/bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086), Successful in ledger `6530628`, returned median `5074748400000`
+- Real hardened LendingGuard `safe_median()` invocation: [transaction `62990d62…970e`](https://stellar.expert/explorer/testnet/tx/62990d62b7808ab7e4ceafc3129d20c1d7d0bf321869dcef68e001dd861e970e), Successful in ledger `6538370`, returned median `5089089839205`
+- Real hardened LendingGuard `safe_median_with_oracles()` invocation: [transaction `436de224…694d`](https://stellar.expert/explorer/testnet/tx/436de224d31dff01ddeca9fb798de07f7c3f53e4575cda98f10cb00b8f0a694d), Successful in ledger `6538372`, returned median `5089089839205`
 - Functions: `PriceGuard.config()`, `LendingGuard.config()`, `guard_btc()`, `guard_btc_with_oracles(...)`, `safe_median(price_guard)`, and `safe_median_with_oracles(...)`
 - Price Guard upload transaction: `8c961f17b6ef29825af6eb12b1aebab553151c7bdb39cea5595f236633025636`
 - Price Guard creation transaction: `7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209`
-- LendingGuard upload transaction: `6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd`
-- LendingGuard creation transaction: `fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3`
+- LendingGuard upload transaction: `c6082b933b44a0f59e95d62db9eddad0702c00320d554913d265c18b948c25a1`
+- LendingGuard creation transaction: `781d5e2055e0722cde9954d2569ae6c478be2ba456177a2a5076ab108ae7daa5`
 - Demo video: `demo/price-guard-demo.mp4`
 - Public dashboard: https://price-guard-dashboard.vercel.app
 - Local dashboard: run `npm install && npm start` in the repository.

@@ -11,6 +11,12 @@ const REFLECTOR_TESTNET: &str = "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5O
 const CHAINLINK_TESTNET: &str = "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4";
 const REDSTONE_TESTNET_BTC: &str = "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L";
 
+// The consumer must enforce the same risk policy as the pinned Price Guard.
+// Report fields are data from an external contract and must not be trusted as
+// the consumer's risk configuration.
+const MAX_DEVIATION_BPS: u32 = 100;
+const MAX_AGE_SECONDS: u64 = 7_200;
+
 // These types mirror Price Guard's public GuardReport interface so a consumer
 // contract can call it directly without an off-chain adapter.
 #[contracttype]
@@ -147,7 +153,8 @@ fn validate_report(env: &Env, report: &GuardReport) -> Result<(), ConsumerError>
         || report.quotes.len() != 3
         || report.checked_at == 0
         || report.checked_at != env.ledger().timestamp()
-        || report.max_age_seconds == 0
+        || report.max_deviation_bps != MAX_DEVIATION_BPS
+        || report.max_age_seconds != MAX_AGE_SECONDS
     {
         return Err(ConsumerError::InvalidReport);
     }
@@ -205,9 +212,9 @@ fn median_if_safe(env: &Env, report: &GuardReport) -> Result<i128, ConsumerError
     validate_report(env, report)?;
 
     let now = env.ledger().timestamp();
-    if now.saturating_sub(report.oldest_timestamp) > report.max_age_seconds
+    if now.saturating_sub(report.oldest_timestamp) > MAX_AGE_SECONDS
         || report.newest_timestamp > now
-        || report.deviation_bps > report.max_deviation_bps
+        || report.deviation_bps > MAX_DEVIATION_BPS
     {
         return Err(ConsumerError::UnsafePrice);
     }

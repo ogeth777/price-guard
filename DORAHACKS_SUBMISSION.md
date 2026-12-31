@@ -55,7 +55,7 @@ DeFi protocols should not have to rely on a single unvalidated price feed. Price
 
 The contract normalizes the providers' different decimal formats to 8 decimal places, calculates the median, measures max/min dispersion in basis points, and checks the age of every quote. It returns an explicit Safe, Stale, Dispersion or Invalid report. Prices are never supplied by the caller, and the contract does not custody or move assets.
 
-LendingGuard is an on-chain consumer example, not a complete lending protocol. Its safe_median() function calls the pinned Price Guard directly, while safe_median_with_oracles() accepts the pinned explicit oracle contracts. Both validate guard/oracle addresses, report structure, aggregation fields, ledger timestamp and freshness. They return the median only for a valid, fresh Safe report; unsafe reports return UnsafePrice, malformed Safe reports return InvalidReport, and substituted addresses return InvalidAddress. PriceGuard.config() and LendingGuard.config() expose the pinned Testnet configuration, and the explicit Price Guard entrypoint rejects substituted oracle addresses with InvalidOracle.
+LendingGuard is an on-chain consumer example, not a complete lending protocol. Its safe_median() function calls the pinned Price Guard directly, while safe_median_with_oracles() accepts the pinned explicit oracle contracts. Both validate guard/oracle addresses, report structure, aggregation fields, ledger timestamp, freshness and pinned risk thresholds. They return the median only for a valid, fresh Safe report; unsafe reports return UnsafePrice, malformed Safe reports or non-pinned risk thresholds return InvalidReport, and substituted addresses return InvalidAddress. PriceGuard.config() and LendingGuard.config() expose the pinned Testnet configuration, and the explicit Price Guard entrypoint rejects substituted oracle addresses with InvalidOracle.
 
 The included dashboard lets judges inspect the deployed configuration and contract reports through Stellar RPC simulation without a wallet, signature or real funds. The repository also includes Rust tests, GitHub Actions CI, deployment and invocation evidence, RPC snapshots, and a captioned demo video. The dashboard and demo generator do not submit on-chain transactions; the separate invocation transactions listed below are real Testnet submissions.
 
@@ -88,8 +88,8 @@ Oracle providers:
 Current pinned Price Guard contract ID:
 CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH
 
-Current pinned LendingGuard contract ID:
-CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH
+Current hardened LendingGuard contract ID:
+CDMFIOZ6GZYF7KHLDDJAFMWFMFQ4LYS4B2VAELGMW6TTZE6EWKTRKBHK
 ```
 
 ## Real Testnet verification
@@ -103,11 +103,11 @@ https://stellar.expert/explorer/testnet/tx/3c4bf652370e71d8097ed4f1f83c94ed9a08f
 Price Guard guard_btc_with_oracles() — ledger 6530626, returned the same Safe median after pinned-oracle validation:
 https://stellar.expert/explorer/testnet/tx/afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596
 
-LendingGuard safe_median() — ledger 6530627, returned the guarded median after pinned-address and report validation:
-https://stellar.expert/explorer/testnet/tx/3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f
+LendingGuard safe_median() — ledger 6538370, returned the guarded median after pinned-address and report validation:
+https://stellar.expert/explorer/testnet/tx/62990d62b7808ab7e4ceafc3129d20c1d7d0bf321869dcef68e001dd861e970e
 
-LendingGuard safe_median_with_oracles() — ledger 6530628, returned the guarded median after pinned guard/oracle and report validation:
-https://stellar.expert/explorer/testnet/tx/bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086
+LendingGuard safe_median_with_oracles() — ledger 6538372, returned the guarded median after pinned guard/oracle and report validation:
+https://stellar.expert/explorer/testnet/tx/436de224d31dff01ddeca9fb798de07f7c3f53e4575cda98f10cb00b8f0a694d
 ```
 
 Deployment evidence:
@@ -120,13 +120,25 @@ Price Guard contract creation — Successful, ledger 6530616:
 https://stellar.expert/explorer/testnet/tx/7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209
 
 LendingGuard WASM upload:
-https://stellar.expert/explorer/testnet/tx/6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd
+https://stellar.expert/explorer/testnet/tx/c6082b933b44a0f59e95d62db9eddad0702c00320d554913d265c18b948c25a1
 
-LendingGuard contract creation — Successful, ledger 6530621:
-https://stellar.expert/explorer/testnet/tx/fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3
+LendingGuard contract creation — Successful, ledger 6538367:
+https://stellar.expert/explorer/testnet/tx/781d5e2055e0722cde9954d2569ae6c478be2ba456177a2a5076ab108ae7daa5
 ```
 
-The recorded invocations returned median `5074748400000` at those ledgers. Machine-readable evidence is in `demo/onchain-current.json`.
+The recorded Price Guard invocations returned median `5074748400000` at ledgers `6530625`–`6530626`; the hardened LendingGuard invocations returned median `5089089839205` at ledgers `6538370` and `6538372`. Machine-readable evidence is in `demo/onchain-current.json`.
+
+## Judge criteria — concise evidence map
+
+```text
+Working product: Price Guard builds and runs on Stellar Testnet. The repository includes run instructions, a public dashboard, successful CI, and separate real deployment/invocation transactions for both contracts. The dashboard uses RPC simulation and is explicitly distinguished from those real transactions.
+
+Innovation: The differentiator is the combination of multi-oracle aggregation with pinned-address validation and consumer-side verification of report structure, aggregation fields, ledger timestamp, freshness, and pinned risk thresholds. This is a focused composable safety primitive; no claim of unprecedented novelty is made.
+
+Market fit: The target user is a Soroban lending or trading protocol developer that needs a composable pre-trade, pre-liquidation, or valuation safety check. LendingGuard demonstrates the integration pattern; it is not a complete lending protocol, and no real-world adoption is claimed.
+
+Code quality: The repository includes Rust tests, optimized Wasm builds, GitHub Actions CI, pinned-address regression tests, and tests for malformed/stale reports and inflated or deflated risk thresholds. No formal security audit or production-ready claim is made.
+```
 
 ## How to run
 
@@ -149,7 +161,7 @@ For contract development, use Rust stable with the `wasm32v1-none` target and St
 
 ## Demo video note
 
-The optional 30-second captioned video includes historical RPC snapshots of Safe and Stale Testnet reports and a simulated LendingGuard.safe_median() result. It is not represented as a recording of a submitted transaction. If DoraHacks requests a video upload, upload `demo/price-guard-demo.mp4` from the repository.
+The optional 30-second captioned video includes historical RPC snapshots of Safe and Stale Testnet reports and a simulated LendingGuard.safe_median() result. It may show earlier deployment IDs; current IDs are listed under Technical details and in `demo/onchain-current.json`. It is not represented as a recording of a submitted transaction. If DoraHacks requests a video upload, upload `demo/price-guard-demo.mp4` from the repository.
 
 ## MVP limitations
 
