@@ -341,3 +341,180 @@ fn rejects_each_unpinned_oracle_address() {
         ));
     }
 }
+
+fn report_with_prices(env: &Env, prices: [i128; 3], deviation_bps: u32) -> GuardReport {
+    let now = env.ledger().timestamp();
+    let quotes = vec![
+        &env,
+        PriceQuote {
+            provider: Symbol::new(env, "Reflector"),
+            price: prices[0],
+            timestamp: now - 60,
+            source_decimals: 14,
+        },
+        PriceQuote {
+            provider: Symbol::new(env, "Chainlink"),
+            price: prices[1],
+            timestamp: now - 120,
+            source_decimals: 18,
+        },
+        PriceQuote {
+            provider: Symbol::new(env, "RedStone"),
+            price: prices[2],
+            timestamp: now - 180,
+            source_decimals: 8,
+        },
+    ];
+    GuardReport {
+        asset: Symbol::new(env, "BTC"),
+        quotes,
+        median_price: median3(prices[0], prices[1], prices[2]),
+        min_price: prices[0].min(prices[1]).min(prices[2]),
+        max_price: prices[0].max(prices[1]).max(prices[2]),
+        deviation_bps,
+        max_deviation_bps: 100,
+        oldest_timestamp: now - 180,
+        newest_timestamp: now - 60,
+        checked_at: now,
+        max_age_seconds: 7_200,
+        status: GuardStatus::Safe,
+    }
+}
+
+#[test]
+fn accepts_deviation_threshold_boundary() {
+    let env = test_env();
+    let safe = report_with_prices(&env, [100, 100, 101], 100);
+    assert_eq!(median_if_safe(&env, &safe), Ok(100));
+}
+
+#[test]
+fn blocks_dispersion_above_threshold() {
+    let env = test_env();
+    let unsafe_report = report_with_prices(&env, [100, 100, 102], 200);
+    assert_eq!(
+        median_if_safe(&env, &unsafe_report),
+        Err(ConsumerError::UnsafePrice)
+    );
+}
+
+#[test]
+fn accepts_exact_freshness_boundary() {
+    let env = test_env();
+    let safe = report_with_timestamps(
+        &env,
+        GuardStatus::Safe,
+        [NOW - 7_200, NOW - 7_200, NOW - 7_200],
+    );
+    assert_eq!(median_if_safe(&env, &safe), Ok(4_800_000_000));
+}
+
+#[test]
+fn rejects_future_quote_timestamp() {
+    let env = test_env();
+    let malformed = report_with_timestamps(&env, GuardStatus::Safe, [NOW + 1, NOW - 60, NOW - 120]);
+    assert_eq!(
+        median_if_safe(&env, &malformed),
+        Err(ConsumerError::InvalidReport)
+    );
+}
+
+#[test]
+fn rejects_wrong_checked_at() {
+    let env = test_env();
+    let mut malformed = report(&env, GuardStatus::Safe);
+    malformed.checked_at = NOW - 1;
+    assert_eq!(
+        median_if_safe(&env, &malformed),
+        Err(ConsumerError::InvalidReport)
+    );
+}
+
+#[test]
+fn rejects_wrong_quote_count() {
+    let env = test_env();
+    let mut malformed = report(&env, GuardStatus::Safe);
+    malformed.quotes = vec![
+        &env,
+        PriceQuote {
+            provider: Symbol::new(&env, "Reflector"),
+            price: 4_800_000_000,
+            timestamp: NOW - 60,
+            source_decimals: 14,
+        },
+    ];
+    assert_eq!(
+        median_if_safe(&env, &malformed),
+        Err(ConsumerError::InvalidReport)
+    );
+}
+
+#[test]
+fn rejects_non_positive_quote() {
+    let env = test_env();
+    let malformed = report_with_prices(&env, [0, 100, 101], 100);
+    assert_eq!(
+        median_if_safe(&env, &malformed),
+        Err(ConsumerError::InvalidReport)
+    );
+}
+
+#[test]
+fn rejects_wrong_asset() {
+    let env = test_env();
+    let mut malformed = report(&env, GuardStatus::Safe);
+    malformed.asset = Symbol::new(&env, "ETH");
+    assert_eq!(
+        median_if_safe(&env, &malformed),
+        Err(ConsumerError::InvalidReport)
+    );
+}
+
+#[test]
+fn rejects_inconsistent_aggregation_fields() {
+    let env = test_env();
+
+    let mut wrong_min = report(&env, GuardStatus::Safe);
+    wrong_min.min_price += 1;
+    assert_eq!(
+        median_if_safe(&env, &wrong_min),
+        Err(ConsumerError::InvalidReport)
+    );
+
+    let mut wrong_max = report(&env, GuardStatus::Safe);
+    wrong_max.max_price -= 1;
+    assert_eq!(
+        median_if_safe(&env, &wrong_max),
+        Err(ConsumerError::InvalidReport)
+    );
+
+    let mut wrong_deviation = report(&env, GuardStatus::Safe);
+    wrong_deviation.deviation_bps += 1;
+    assert_eq!(
+        median_if_safe(&env, &wrong_deviation),
+        Err(ConsumerError::InvalidReport)
+    );
+
+    let mut wrong_oldest = report(&env, GuardStatus::Safe);
+    wrong_oldest.oldest_timestamp += 1;
+    assert_eq!(
+        median_if_safe(&env, &wrong_oldest),
+        Err(ConsumerError::InvalidReport)
+    );
+
+    let mut wrong_newest = report(&env, GuardStatus::Safe);
+    wrong_newest.newest_timestamp -= 1;
+    assert_eq!(
+        median_if_safe(&env, &wrong_newest),
+        Err(ConsumerError::InvalidReport)
+    );
+}
+
+#[test]
+fn deviation_arithmetic_rejects_invalid_ranges() {
+    assert_eq!(calculate_deviation_bps(0, 100, 100), None);
+    assert_eq!(calculate_deviation_bps(101, 100, 100), None);
+    assert_eq!(calculate_deviation_bps(100, 101, 0), None);
+    assert_eq!(calculate_deviation_bps(100, 101, 100), Some(100));
+    assert_eq!(calculate_deviation_bps(100, 102, 100), Some(200));
+}

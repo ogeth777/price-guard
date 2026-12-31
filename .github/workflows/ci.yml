@@ -29,7 +29,9 @@ jobs:
         uses: stellar/stellar-cli@v30.1.0
       - name: Build Wasm contracts
         working-directory: contracts/price_guard
-        run: stellar contract build
+        run: stellar contract build --locked
+      - name: Verify Wasm hashes against evidence manifest
+        run: python3 scripts/check_wasm_hashes.py
 
   dashboard:
     name: Dashboard

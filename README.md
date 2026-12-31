@@ -161,7 +161,7 @@ target/wasm32v1-none/release/price_guard.wasm
 target/wasm32v1-none/release/lending_guard.wasm
 ```
 
-GitHub Actions runs the full Rust suite, Wasm builds and static dashboard checks.
+GitHub Actions runs the full Rust suite, Wasm builds and static dashboard checks. The Rust job also runs `scripts/check_wasm_hashes.py` (Python 3) to compare both freshly built Wasm SHA-256 hashes with `demo/onchain-current.json`; a mismatch fails CI instead of silently publishing different contract artifacts.
 
 ## Reproduce an on-chain invocation
 

@@ -151,3 +151,93 @@ fn validates_pinned_oracle_addresses_and_rejects_substitutions() {
         );
     }
 }
+
+#[test]
+fn median_handles_negative_and_extreme_values() {
+    assert_eq!(median3(-3, -1, -2), -2);
+    assert_eq!(median3(i128::MIN, 0, i128::MAX), 0);
+    assert_eq!(
+        median3(i128::MAX, i128::MAX - 1, i128::MAX - 2),
+        i128::MAX - 1
+    );
+}
+
+#[test]
+fn rescales_with_checked_overflow_errors() {
+    assert_eq!(rescale(i128::MAX, 0, 1), None);
+    assert_eq!(rescale(1, u32::MAX, 0), None);
+}
+
+#[test]
+fn accepts_deviation_threshold_boundary() {
+    let env = Env::default();
+    let now = 1_800_000_000;
+    let quotes = vec![
+        &env,
+        quote(&env, "Reflector", 100, now - 60),
+        quote(&env, "Chainlink", 100, now - 120),
+        quote(&env, "RedStone", 101, now - 180),
+    ];
+
+    let report = evaluate_quotes(&env, quotes, now, 100, 7_200);
+    assert_eq!(report.status, GuardStatus::Safe);
+    assert_eq!(report.deviation_bps, 100);
+}
+
+#[test]
+fn rejects_dispersion_above_threshold() {
+    let env = Env::default();
+    let now = 1_800_000_000;
+    let quotes = vec![
+        &env,
+        quote(&env, "Reflector", 100, now - 60),
+        quote(&env, "Chainlink", 100, now - 120),
+        quote(&env, "RedStone", 102, now - 180),
+    ];
+
+    let report = evaluate_quotes(&env, quotes, now, 100, 7_200);
+    assert_eq!(report.status, GuardStatus::Dispersion);
+    assert_eq!(report.deviation_bps, 200);
+}
+
+#[test]
+fn accepts_exact_freshness_boundary() {
+    let env = Env::default();
+    let now = 1_800_000_000;
+    let quotes = vec![
+        &env,
+        quote(&env, "Reflector", 100, now - 7_200),
+        quote(&env, "Chainlink", 100, now - 7_200),
+        quote(&env, "RedStone", 100, now - 7_200),
+    ];
+
+    let report = evaluate_quotes(&env, quotes, now, 100, 7_200);
+    assert_eq!(report.status, GuardStatus::Safe);
+}
+
+#[test]
+fn rejects_zero_and_future_timestamps() {
+    let env = Env::default();
+    let now = 1_800_000_000;
+    let zero_timestamp = vec![
+        &env,
+        quote(&env, "Reflector", 100, 0),
+        quote(&env, "Chainlink", 100, now - 60),
+        quote(&env, "RedStone", 100, now - 120),
+    ];
+    assert_eq!(
+        evaluate_quotes(&env, zero_timestamp, now, 100, 7_200).status,
+        GuardStatus::Invalid
+    );
+
+    let future_timestamp = vec![
+        &env,
+        quote(&env, "Reflector", 100, now + 1),
+        quote(&env, "Chainlink", 100, now - 60),
+        quote(&env, "RedStone", 100, now - 120),
+    ];
+    assert_eq!(
+        evaluate_quotes(&env, future_timestamp, now, 100, 7_200).status,
+        GuardStatus::Stale
+    );
+}
