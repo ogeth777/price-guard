@@ -3,11 +3,5 @@
   "framework": null,
   "outputDirectory": "public",
   "installCommand": "npm install",
-  "buildCommand": "npm run build:vercel",
-  "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "/api/index"
-    }
-  ]
+  "buildCommand": "npm run build:vercel"
 }

@@ -43,5 +43,5 @@
       }
     ]
   },
-  "note": "Real submitted Testnet transaction verified on Stellar Expert. This hardened Price Guard reads Chainlink decimals from the feed. Distinct from the dashboard RPC simulation."
+  "note": "Real submitted Testnet transaction evidence. Historical contract IDs, hashes, ledgers and results are retained for verification on Stellar Expert; oracle values are historical, not current price quotes."
 }

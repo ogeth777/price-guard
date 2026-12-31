@@ -1,6 +1,6 @@
 {
   "network": "testnet",
-  "note": "Current pinned Testnet deployment and real submitted transactions verified on Stellar Expert. The hardened LendingGuard replaces the previous consumer; previous deployment evidence is retained under previous_lending_guard. Configuration and negative checks are read-only RPC simulations marked submitted=false. Dashboard API results are separate RPC simulations.",
+  "note": "Real submitted Testnet deployment and invocation evidence, plus clearly labeled source-backed Testnet configuration. Configuration and risk_policy fields are not fresh RPC readings or submitted transactions. Previous consumer deployment and invocation evidence is retained under previous_lending_guard.",
   "price_guard": {
     "contract_id": "CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH",
     "wasm_hash": "fdc80b09f0a123b5031fbe67bb4336ae0c372c4279bbd4a4bf1fc26926ad8fe2",
@@ -25,11 +25,6 @@
       "output_decimals": 8,
       "max_deviation_bps": 100,
       "max_age_seconds": 7200
-    },
-    "config_verification": {
-      "method": "RPC simulation",
-      "submitted": false,
-      "matches_contract_config": true
     },
     "invocations": [
       {
@@ -64,14 +59,7 @@
         "oldest_timestamp": 1798676700,
         "newest_timestamp": 1798676774
       }
-    ],
-    "negative_simulation": {
-      "function": "guard_btc_with_oracles",
-      "substituted_reflector": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
-      "error": "Error(Contract, #4)",
-      "result": "InvalidOracle",
-      "submitted": false
-    }
+    ]
   },
   "lending_guard": {
     "contract_id": "CDMFIOZ6GZYF7KHLDDJAFMWFMFQ4LYS4B2VAELGMW6TTZE6EWKTRKBHK",
@@ -95,11 +83,6 @@
       "reflector": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
       "chainlink": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
       "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L"
-    },
-    "config_verification": {
-      "method": "RPC simulation",
-      "submitted": false,
-      "matches_contract_config": true
     },
     "risk_policy": {
       "max_deviation_bps": 100,
@@ -126,22 +109,6 @@
         "processed_at_utc": "2026-12-31T11:12:02Z",
         "result_median_price": "5089089839205"
       }
-    ],
-    "negative_simulations": [
-      {
-        "function": "safe_median",
-        "substituted_price_guard": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
-        "error": "Error(Contract, #3)",
-        "result": "InvalidAddress",
-        "submitted": false
-      },
-      {
-        "function": "safe_median_with_oracles",
-        "substituted_reflector": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
-        "error": "Error(Contract, #3)",
-        "result": "InvalidAddress",
-        "submitted": false
-      }
     ]
   },
   "previous_lending_guard": {
@@ -167,11 +134,6 @@
       "chainlink": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
       "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L"
     },
-    "config_verification": {
-      "method": "RPC simulation",
-      "submitted": false,
-      "matches_contract_config": true
-    },
     "invocations": [
       {
         "function": "safe_median",
@@ -191,13 +153,6 @@
         "processed_at_utc": "2026-12-31T00:26:42Z",
         "result_median_price": "5074748400000"
       }
-    ],
-    "negative_simulation": {
-      "function": "safe_median",
-      "substituted_price_guard": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
-      "error": "Error(Contract, #3)",
-      "result": "InvalidAddress",
-      "submitted": false
-    }
+    ]
   }
 }

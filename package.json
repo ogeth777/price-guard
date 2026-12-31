@@ -2,7 +2,7 @@
   "name": "price-guard-stellar",
   "version": "0.1.0",
   "private": true,
-  "description": "Multi-oracle BTC/USD price guard for Stellar Hacks: Full Orbit",
+  "description": "Multi-oracle BTC/USD price guard for Stellar Hacks: Full Orbit — real on-chain evidence dashboard",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
@@ -11,14 +11,8 @@
     "start": "node server.mjs",
     "dev": "node server.mjs",
     "test:contract": "cd contracts/price_guard && cargo test --workspace",
-    "check:dashboard": "node scripts/check-dashboard.mjs && node scripts/check-offline-demo.mjs && node scripts/check-config.mjs",
+    "check:dashboard": "node scripts/check-dashboard.mjs",
     "build:contract": "cd contracts/price_guard && stellar contract build",
-    "build:vercel": "node --check server.mjs && node --check api/index.mjs"
-  },
-  "dependencies": {
-    "@stellar/stellar-sdk": "17.4.0"
-  },
-  "overrides": {
-    "axios": "1.23.0"
+    "build:vercel": "node --check server.mjs && npm run check:dashboard"
   }
 }

@@ -47,5 +47,4 @@ jobs:
       - name: Check server and dashboard
         run: |
           node --check server.mjs
-          node --check api/index.mjs
           npm run check:dashboard

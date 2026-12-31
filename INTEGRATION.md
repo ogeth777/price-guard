@@ -14,7 +14,7 @@ The current Testnet pins are:
 - Chainlink: `CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4`
 - RedStone: `CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L`
 
-Verify the deployed configuration with `PriceGuard.config()` and `LendingGuard.config()`. The dashboard's `/api/config` route performs both checks through read-only RPC simulation and reports `verified`, `mismatch`, or `unavailable`.
+Verify the deployed contract IDs and real invocation transactions using the links in `README.md` and the machine-readable manifest `demo/onchain-current.json`.
 
 ## 2. Call the consumer before using a price
 
@@ -30,9 +30,9 @@ The consumer returns a median only for a valid, fresh `Safe` report. It also che
 | `Err(UnsafePrice)` | Stop the pre-trade, pre-liquidation or valuation action. Do not use the median. |
 | `Err(InvalidReport)` | Stop and investigate the guard/report. Do not weaken thresholds or bypass validation to make the call succeed. |
 | `Err(InvalidAddress)` | Treat this as a configuration error. Stop and review the pinned addresses. |
-| RPC or transport failure | Do not invent a price. Retry through an approved RPC provider or use the disclosed offline fixture demo only for UI understanding. |
+| Transaction or network failure | Do not invent a price. Inspect the real transaction status on Stellar Expert and retry through an approved Testnet account and provider. |
 
-The dashboard and offline page never submit transactions. Real Testnet invocation hashes are listed in `README.md`, `DORAHACKS_SUBMISSION.md` and `demo/onchain-current.json`.
+The public evidence dashboard presents contract IDs and real transaction links. The repository also contains the Rust source, tests and the machine-readable manifest `demo/onchain-current.json`.
 
 ## 4. Verify before integrating
 
@@ -45,7 +45,7 @@ cd contracts/price_guard
 cargo test --workspace
 ```
 
-Then inspect the live dashboard and the real transaction links. The offline page at `/offline.html` is useful for understanding Safe, Stale, Dispersion, Invalid and malformed-Safe behavior, but it is synthetic fixture data and is not on-chain evidence.
+Then inspect the evidence dashboard and the real transaction links. To reproduce an invocation, use your own funded Testnet account and Stellar CLI to submit a real transaction and verify its hash and status on Stellar Expert.
 
 ## Scope and security limits
 

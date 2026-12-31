@@ -17,5 +17,5 @@
   "ledger": 6529800,
   "processed_at_utc": "2026-12-30T23:17:42Z",
   "result_median_price": "4975663628416",
-  "note": "Real submitted Testnet transaction verified on Stellar Expert. The new consumer called the deployed Price Guard with explicit Reflector, Chainlink and RedStone addresses and returned the median. This is distinct from the dashboard RPC simulation."
+  "note": "Real submitted Testnet transaction evidence. Historical contract IDs, hashes, ledgers and results are retained for verification on Stellar Expert; oracle values are historical, not current price quotes."
 }

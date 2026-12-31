@@ -17,4 +17,4 @@ stellar contract build
 
 The optimized contracts are written to `target/wasm32v1-none/release/price_guard.wasm` and `target/wasm32v1-none/release/lending_guard.wasm`. `PriceGuard.config()` exposes the compile-time oracle and risk pins; `LendingGuard.config()` exposes its compile-time guard and oracle pins. The explicit entrypoints reject substituted addresses with `InvalidOracle` and `InvalidAddress`, respectively.
 
-See the repository-root [README](../../README.md) for the deployed Testnet contract IDs, transaction hashes, oracle addresses, demo server and submission checklist.
+See the repository-root [README](../../README.md) for the deployed Testnet contract IDs, transaction hashes, oracle addresses, static evidence dashboard and submission checklist.

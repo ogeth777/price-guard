@@ -18,5 +18,5 @@
   "processed_at_utc": "2026-12-30T23:33:32Z",
   "result_median_price": "4975239054308",
   "validation": "Consumer validated report structure, median/min/max, deviation, ledger timestamp and freshness before returning the median.",
-  "note": "Real submitted Testnet transaction verified on Stellar Expert. Distinct from the dashboard RPC simulation."
+  "note": "Real submitted Testnet transaction evidence. Historical contract IDs, hashes, ledgers and results are retained for verification on Stellar Expert; oracle values are historical, not current price quotes."
 }

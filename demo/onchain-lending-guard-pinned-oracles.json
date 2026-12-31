@@ -24,5 +24,5 @@
     "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L"
   },
   "validation": "The consumer validated the pinned guard and all three oracle addresses, report structure, aggregation fields, ledger timestamp and freshness before returning the median through the explicit-oracle entrypoint.",
-  "note": "Real submitted Testnet transaction verified on Stellar Expert. Distinct from the dashboard RPC simulation."
+  "note": "Real submitted Testnet transaction evidence. The config object records source-backed Testnet pins, not a fresh RPC reading or submitted transaction. Historical contract IDs, hashes, ledgers and results are retained for verification on Stellar Expert; oracle values are historical, not current price quotes."
 }
