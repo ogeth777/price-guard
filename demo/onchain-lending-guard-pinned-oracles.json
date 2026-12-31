@@ -1,0 +1,28 @@
+{
+  "network": "testnet",
+  "function": "safe_median_with_oracles",
+  "consumer_contract_id": "CASLNJEWLJVW73JBFWXC43H5WPWR5XGLFIVJXEKP5R5F6TMWMSHFDB44",
+  "price_guard_contract_id": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
+  "oracle_contracts": {
+    "reflector": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+    "chainlink": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
+    "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L"
+  },
+  "wasm_hash": "fd69dff4f6412a40e7d8756b71345868600d1aa05bc6231a8fad04f7530bdfb3",
+  "wasm_upload_transaction_hash": "ad10aa1d803ec14c17e9d814d34598b95fd6982355e9c60fa5747dbef0af18d1",
+  "contract_creation_transaction_hash": "9218730f486efa27c20a9c1eb116c6fa88070e12e603a304ed3155b115738f45",
+  "transaction_hash": "f5670550ff94be4b79d9a815fce40a702d1e26368563db5738c6dfca6df65643",
+  "explorer_url": "https://stellar.expert/explorer/testnet/tx/f5670550ff94be4b79d9a815fce40a702d1e26368563db5738c6dfca6df65643",
+  "status": "Successful",
+  "ledger": 6530477,
+  "processed_at_utc": "2026-12-31T00:14:07Z",
+  "result_median_price": "4984090423439",
+  "config": {
+    "price_guard": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
+    "reflector": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+    "chainlink": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
+    "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L"
+  },
+  "validation": "The consumer validated the pinned guard and all three oracle addresses, report structure, aggregation fields, ledger timestamp and freshness before returning the median through the explicit-oracle entrypoint.",
+  "note": "Real submitted Testnet transaction verified on Stellar Expert. Distinct from the dashboard RPC simulation."
+}

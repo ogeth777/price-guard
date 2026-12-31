@@ -32,7 +32,12 @@ const PUBLIC_DIR = path.join(ROOT, 'public');
 const PORT = Number(process.env.PORT || 3000);
 const RPC_URL = process.env.STELLAR_RPC_URL || 'https://soroban-testnet.stellar.org';
 const CONTRACT_ID = process.env.PRICE_GUARD_CONTRACT_ID || 'CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM';
-const CONSUMER_CONTRACT_ID = process.env.LENDING_GUARD_CONTRACT_ID || 'CCVFM4YSIHVBH5ZXE4CZSTPF6HACGF2LLRIAREX6HUYS2ZSB2J23JAV2';
+const CONSUMER_CONTRACT_ID = process.env.LENDING_GUARD_CONTRACT_ID || 'CASLNJEWLJVW73JBFWXC43H5WPWR5XGLFIVJXEKP5R5F6TMWMSHFDB44';
+const ORACLE_CONTRACTS = {
+  reflector: process.env.REFLECTOR_CONTRACT_ID || 'CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63',
+  chainlink: process.env.CHAINLINK_CONTRACT_ID || 'CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4',
+  redstone: process.env.REDSTONE_CONTRACT_ID || 'CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L',
+};
 const NETWORK = process.env.STELLAR_NETWORK || 'testnet';
 if (NETWORK !== 'testnet') {
   throw new Error('This MVP server currently supports Stellar Testnet only.');
@@ -101,7 +106,7 @@ async function readGuard() {
   };
 }
 
-async function readConsumer() {
+async function readConsumer(withOracles = false) {
   if (!CONTRACT_ID || !CONSUMER_CONTRACT_ID) {
     const error = new Error('Price Guard or LendingGuard contract is not configured yet.');
     error.statusCode = 503;
@@ -112,11 +117,21 @@ async function readConsumer() {
   const account = new Account(DUMMY_ACCOUNT, '0');
   const priceGuard = new Contract(CONTRACT_ID);
   const consumer = new Contract(CONSUMER_CONTRACT_ID);
+  const functionName = withOracles ? 'safe_median_with_oracles' : 'safe_median';
+  const operation = withOracles
+    ? consumer.call(
+        'safe_median_with_oracles',
+        priceGuard.address().toScVal(),
+        new Contract(ORACLE_CONTRACTS.reflector).address().toScVal(),
+        new Contract(ORACLE_CONTRACTS.chainlink).address().toScVal(),
+        new Contract(ORACLE_CONTRACTS.redstone).address().toScVal(),
+      )
+    : consumer.call('safe_median', priceGuard.address().toScVal());
   const transaction = new TransactionBuilder(account, {
     fee: BASE_FEE,
     networkPassphrase: Networks.TESTNET,
   })
-    .addOperation(consumer.call('safe_median', priceGuard.address().toScVal()))
+    .addOperation(operation)
     .setTimeout(30)
     .build();
 
@@ -126,17 +141,18 @@ async function readConsumer() {
     minResourceFee: simulation.minResourceFee,
   };
 
-  // Unsafe and malformed reports are intended contract results, not server failures.
-  // Soroban exposes ConsumerError::UnsafePrice and InvalidReport as contract errors #1 and #2.
+  // Unsafe reports and configuration/report errors are intended contract results,
+  // not server failures. ConsumerError uses #1, #2 and #3 respectively.
   const unsafePrice = simulation.error?.includes('Error(Contract, #1)');
   const invalidReport = simulation.error?.includes('Error(Contract, #2)');
-  if (unsafePrice || invalidReport) {
+  const invalidAddress = simulation.error?.includes('Error(Contract, #3)');
+  if (unsafePrice || invalidReport || invalidAddress) {
     return {
       contractId: CONSUMER_CONTRACT_ID,
       priceGuardId: CONTRACT_ID,
       network: NETWORK,
-      functionName: 'safe_median',
-      status: invalidReport ? 'InvalidReport' : 'UnsafePrice',
+      functionName,
+      status: invalidAddress ? 'InvalidAddress' : invalidReport ? 'InvalidReport' : 'UnsafePrice',
       blocked: true,
       error: simulation.error,
       simulation: simulationMetadata,
@@ -154,7 +170,7 @@ async function readConsumer() {
     contractId: CONSUMER_CONTRACT_ID,
     priceGuardId: CONTRACT_ID,
     network: NETWORK,
-    functionName: 'safe_median',
+    functionName,
     status: 'Safe',
     blocked: false,
     medianPrice,
@@ -221,14 +237,12 @@ export async function handleRequest(request, response) {
       network: NETWORK,
       functionName: 'guard_btc',
       consumerFunctionName: 'safe_median',
+      consumerOracleFunctionName: 'safe_median_with_oracles',
+      pinnedAddresses: true,
       outputDecimals: 8,
       maxDeviationBps: 100,
       maxAgeSeconds: 7200,
-      oracleContracts: {
-        reflector: 'CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63',
-        chainlink: 'CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4',
-        redstone: 'CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L',
-      },
+      oracleContracts: ORACLE_CONTRACTS,
     });
     return;
   }
@@ -253,8 +267,13 @@ export async function handleRequest(request, response) {
       sendJson(response, 405, { error: 'Method not allowed' });
       return;
     }
+    const mode = url.searchParams.get('mode') || 'default';
+    if (mode !== 'default' && mode !== 'oracles') {
+      sendJson(response, 400, { error: 'mode must be default or oracles' });
+      return;
+    }
     try {
-      sendJson(response, 200, await readConsumer());
+      sendJson(response, 200, await readConsumer(mode === 'oracles'));
     } catch (error) {
       console.error(error);
       sendJson(response, error.statusCode || 502, {

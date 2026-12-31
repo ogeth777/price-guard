@@ -53,6 +53,22 @@ fn report(env: &Env, status: GuardStatus) -> GuardReport {
     }
 }
 
+fn pinned_address(env: &Env, value: &str) -> Address {
+    Address::from_str(env, value)
+}
+
+fn register_safe_guard(env: &Env) -> Address {
+    let address = pinned_address(env, PRICE_GUARD_TESTNET);
+    env.register_at(&address, MockSafePriceGuard, ());
+    address
+}
+
+fn register_unsafe_guard(env: &Env) -> Address {
+    let address = pinned_address(env, PRICE_GUARD_TESTNET);
+    env.register_at(&address, MockUnsafePriceGuard, ());
+    address
+}
+
 #[contract]
 pub struct MockSafePriceGuard;
 
@@ -139,9 +155,25 @@ fn rejects_stale_safe_report() {
 }
 
 #[test]
+fn config_exposes_pinned_testnet_addresses() {
+    let env = test_env();
+    let lending_guard = env.register(LendingGuard, ());
+    let client = LendingGuardClient::new(&env, &lending_guard);
+    let config = client.config();
+
+    assert_eq!(
+        config.price_guard,
+        pinned_address(&env, PRICE_GUARD_TESTNET)
+    );
+    assert_eq!(config.reflector, pinned_address(&env, REFLECTOR_TESTNET));
+    assert_eq!(config.chainlink, pinned_address(&env, CHAINLINK_TESTNET));
+    assert_eq!(config.redstone, pinned_address(&env, REDSTONE_TESTNET_BTC));
+}
+
+#[test]
 fn safe_median_cross_contract_returns_median() {
     let env = test_env();
-    let price_guard = env.register(MockSafePriceGuard, ());
+    let price_guard = register_safe_guard(&env);
     let lending_guard = env.register(LendingGuard, ());
     let client = LendingGuardClient::new(&env, &lending_guard);
 
@@ -151,12 +183,12 @@ fn safe_median_cross_contract_returns_median() {
 #[test]
 fn safe_median_with_oracles_cross_contract_returns_median() {
     let env = test_env();
-    let price_guard = env.register(MockSafePriceGuard, ());
+    let price_guard = register_safe_guard(&env);
     let lending_guard = env.register(LendingGuard, ());
     let client = LendingGuardClient::new(&env, &lending_guard);
-    let reflector = Address::generate(&env);
-    let chainlink = Address::generate(&env);
-    let redstone = Address::generate(&env);
+    let reflector = pinned_address(&env, REFLECTOR_TESTNET);
+    let chainlink = pinned_address(&env, CHAINLINK_TESTNET);
+    let redstone = pinned_address(&env, REDSTONE_TESTNET_BTC);
 
     assert_eq!(
         client.safe_median_with_oracles(&price_guard, &reflector, &chainlink, &redstone,),
@@ -167,7 +199,7 @@ fn safe_median_with_oracles_cross_contract_returns_median() {
 #[test]
 fn safe_median_cross_contract_blocks_unsafe_report() {
     let env = test_env();
-    let price_guard = env.register(MockUnsafePriceGuard, ());
+    let price_guard = register_unsafe_guard(&env);
     let lending_guard = env.register(LendingGuard, ());
     let client = LendingGuardClient::new(&env, &lending_guard);
 
@@ -180,15 +212,52 @@ fn safe_median_cross_contract_blocks_unsafe_report() {
 #[test]
 fn safe_median_with_oracles_cross_contract_blocks_unsafe_report() {
     let env = test_env();
-    let price_guard = env.register(MockUnsafePriceGuard, ());
+    let price_guard = register_unsafe_guard(&env);
     let lending_guard = env.register(LendingGuard, ());
     let client = LendingGuardClient::new(&env, &lending_guard);
-    let reflector = Address::generate(&env);
-    let chainlink = Address::generate(&env);
-    let redstone = Address::generate(&env);
+    let reflector = pinned_address(&env, REFLECTOR_TESTNET);
+    let chainlink = pinned_address(&env, CHAINLINK_TESTNET);
+    let redstone = pinned_address(&env, REDSTONE_TESTNET_BTC);
 
     assert!(matches!(
         client.try_safe_median_with_oracles(&price_guard, &reflector, &chainlink, &redstone),
         Err(Ok(ConsumerError::UnsafePrice))
     ));
+}
+
+#[test]
+fn rejects_an_unpinned_price_guard_before_calling_it() {
+    let env = test_env();
+    let price_guard = Address::generate(&env);
+    env.register_at(&price_guard, MockSafePriceGuard, ());
+    let lending_guard = env.register(LendingGuard, ());
+    let client = LendingGuardClient::new(&env, &lending_guard);
+
+    assert!(matches!(
+        client.try_safe_median(&price_guard),
+        Err(Ok(ConsumerError::InvalidAddress))
+    ));
+}
+
+#[test]
+fn rejects_each_unpinned_oracle_address() {
+    let env = test_env();
+    let price_guard = register_safe_guard(&env);
+    let lending_guard = env.register(LendingGuard, ());
+    let client = LendingGuardClient::new(&env, &lending_guard);
+    let reflector = pinned_address(&env, REFLECTOR_TESTNET);
+    let chainlink = pinned_address(&env, CHAINLINK_TESTNET);
+    let redstone = pinned_address(&env, REDSTONE_TESTNET_BTC);
+    let cases = [
+        (Address::generate(&env), chainlink.clone(), redstone.clone()),
+        (reflector.clone(), Address::generate(&env), redstone.clone()),
+        (reflector, chainlink, Address::generate(&env)),
+    ];
+
+    for (reflector, chainlink, redstone) in cases {
+        assert!(matches!(
+            client.try_safe_median_with_oracles(&price_guard, &reflector, &chainlink, &redstone,),
+            Err(Ok(ConsumerError::InvalidAddress))
+        ));
+    }
 }

@@ -60,7 +60,7 @@ The initial target user is a Soroban lending or trading protocol developer that 
 
 The contract returns an explicit Safe, Stale, Dispersion or Invalid report. Prices are never supplied by the caller, and the contract does not custody or move funds.
 
-LendingGuard is an on-chain consumer example. Its safe_median() function calls Price Guard directly, and safe_median_with_oracles() accepts explicit oracle contracts. Both validate report structure, aggregation fields, ledger timestamp and freshness. They return the median only for a valid, fresh Safe report; Stale, Dispersion and Invalid reports return UnsafePrice, and malformed Safe reports return InvalidReport.
+LendingGuard is an on-chain consumer example. Its safe_median() function calls the pinned Price Guard directly, and safe_median_with_oracles() accepts the pinned explicit oracle contracts. Both validate guard/oracle addresses, report structure, aggregation fields, ledger timestamp and freshness. They return the median only for a valid, fresh Safe report; Stale, Dispersion and Invalid reports return UnsafePrice, malformed Safe reports return InvalidReport, and substituted addresses return InvalidAddress.
 
 The included dashboard calls the deployed contract through Stellar RPC simulation. Judges can inspect the live report at https://price-guard-dashboard.vercel.app without a wallet, signature or real funds. The repository also includes a captioned demo video, RPC snapshots, real invocation transactions for both contracts, and GitHub Actions CI.
 
@@ -88,8 +88,8 @@ Oracle providers:
 Current hardened Price Guard contract ID:
 CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM
 
-Current hardened LendingGuard contract ID:
-CCVFM4YSIHVBH5ZXE4CZSTPF6HACGF2LLRIAREX6HUYS2ZSB2J23JAV2
+Current pinned LendingGuard contract ID:
+CASLNJEWLJVW73JBFWXC43H5WPWR5XGLFIVJXEKP5R5F6TMWMSHFDB44
 ```
 
 ## Verification transactions
@@ -101,14 +101,14 @@ Price Guard WASM upload transaction:
 Price Guard contract creation transaction:
 5445724d793f7b064e44f8b6ed49a0ca88504b994a537268dd22c04bcaffccab
 
-Current LendingGuard WASM upload transaction:
-60e08f66af33dd6a37054a44428b39faf17b7d5f1594f3669d78f8afd0c10b03
+Current pinned LendingGuard WASM upload transaction:
+ad10aa1d803ec14c17e9d814d34598b95fd6982355e9c60fa5747dbef0af18d1
 
-Current LendingGuard contract creation transaction:
-8e4fed9a891d5767ca23093d34512071028210da4d412da154653d32b329517b
+Current pinned LendingGuard contract creation transaction:
+9218730f486efa27c20a9c1eb116c6fa88070e12e603a304ed3155b115738f45
 ```
 
-The current Price Guard and LendingGuard creation transactions were checked on Stellar Expert and are Successful: Price Guard ledger `6529984`, current LendingGuard ledger `6529988`.
+The current Price Guard and LendingGuard creation transactions were checked on Stellar Expert and are Successful: Price Guard ledger `6529984`, current pinned LendingGuard ledger `6530471`.
 
 Real invocation transactions, also checked on Stellar Expert:
 
@@ -116,11 +116,11 @@ Real invocation transactions, also checked on Stellar Expert:
 Current hardened Price Guard guard_btc() invocation — Successful, ledger 6529986, returned Safe with feed-reported Chainlink decimals:
 3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc
 
-Current hardened LendingGuard safe_median() invocation — Successful, ledger 6530090, returned median 4984090423439 after report validation through the default Price Guard entrypoint:
-fb4a2450342211af205bae34e26d78da62da2037db718c776682dcad0f39a301
+Current pinned LendingGuard safe_median() invocation — Successful, ledger 6530475, returned median 4984090423439 after pinned-address and report validation through the default Price Guard entrypoint:
+bd5e8caaf8112cd465ad96cc9a831dd8d0b938c8367403eb36000847937dbd31
 
-Current hardened LendingGuard safe_median_with_oracles() invocation — Successful, ledger 6529990, returned median 4975239054308 after report validation through the explicit-oracle entrypoint:
-267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee
+Current pinned LendingGuard safe_median_with_oracles() invocation — Successful, ledger 6530477, returned median 4984090423439 after pinned guard/oracle and report validation through the explicit-oracle entrypoint:
+f5670550ff94be4b79d9a815fce40a702d1e26368563db5738c6dfca6df65643
 ```
 
 The dashboard itself uses RPC simulation and does not submit transactions; the invocation transactions above are separate real Testnet transactions.
@@ -146,5 +146,5 @@ https://github.com/ogeth777/price-guard/actions/workflows/ci.yml
 ## MVP limitations
 
 ```text
-This is a Testnet MVP, not a production-ready DeFi protocol. The initial use case is BTC/USD. Other assets require their own feed configuration. LendingGuard validates report structure and freshness, but caller-supplied guard and oracle addresses must still be pinned and validated before production use. The dashboard and demo use RPC simulation and do not submit on-chain transactions; the separate invocation transactions above are real submissions. Thresholds are visible in the contract report and should be reviewed for each specific market. Public Testnet feeds can be delayed; the demo shows both Safe and Stale snapshots honestly.
+This is a Testnet MVP, not a production-ready DeFi protocol. The initial use case is BTC/USD. Other assets require their own feed configuration. LendingGuard pins the Testnet guard and oracle addresses and rejects mismatches with InvalidAddress; other networks or protocol-specific configurations require a new reviewed deployment. The dashboard and demo use RPC simulation and do not submit on-chain transactions; the separate invocation transactions above are real submissions. Thresholds are visible in the contract report and should be reviewed for each specific market. Public Testnet feeds can be delayed; the demo shows both Safe and Stale snapshots honestly.
 ```

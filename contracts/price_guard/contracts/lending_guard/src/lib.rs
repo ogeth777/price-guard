@@ -4,6 +4,13 @@ use soroban_sdk::{
     contract, contractclient, contracterror, contractimpl, contracttype, Address, Env, Symbol, Vec,
 };
 
+// Testnet pins are intentionally compile-time configuration. Changing them
+// requires a new LendingGuard deployment and fresh invocation evidence.
+const PRICE_GUARD_TESTNET: &str = "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM";
+const REFLECTOR_TESTNET: &str = "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63";
+const CHAINLINK_TESTNET: &str = "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4";
+const REDSTONE_TESTNET_BTC: &str = "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L";
+
 // These types mirror Price Guard's public GuardReport interface so a consumer
 // contract can call it directly without an off-chain adapter.
 #[contracttype]
@@ -41,6 +48,15 @@ pub struct GuardReport {
     pub status: GuardStatus,
 }
 
+#[contracttype]
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct ConsumerConfig {
+    pub price_guard: Address,
+    pub reflector: Address,
+    pub chainlink: Address,
+    pub redstone: Address,
+}
+
 #[contractclient(name = "PriceGuardClient")]
 pub trait PriceGuard {
     fn guard_btc() -> GuardReport;
@@ -58,6 +74,42 @@ pub trait PriceGuard {
 pub enum ConsumerError {
     UnsafePrice = 1,
     InvalidReport = 2,
+    InvalidAddress = 3,
+}
+
+fn pinned_config(env: &Env) -> ConsumerConfig {
+    ConsumerConfig {
+        price_guard: Address::from_str(env, PRICE_GUARD_TESTNET),
+        reflector: Address::from_str(env, REFLECTOR_TESTNET),
+        chainlink: Address::from_str(env, CHAINLINK_TESTNET),
+        redstone: Address::from_str(env, REDSTONE_TESTNET_BTC),
+    }
+}
+
+fn validate_price_guard(env: &Env, price_guard: &Address) -> Result<(), ConsumerError> {
+    let expected = pinned_config(env);
+    if price_guard == &expected.price_guard {
+        Ok(())
+    } else {
+        Err(ConsumerError::InvalidAddress)
+    }
+}
+
+fn validate_oracles(
+    env: &Env,
+    reflector: &Address,
+    chainlink: &Address,
+    redstone: &Address,
+) -> Result<(), ConsumerError> {
+    let expected = pinned_config(env);
+    if reflector == &expected.reflector
+        && chainlink == &expected.chainlink
+        && redstone == &expected.redstone
+    {
+        Ok(())
+    } else {
+        Err(ConsumerError::InvalidAddress)
+    }
 }
 
 fn median3(a: i128, b: i128, c: i128) -> i128 {
@@ -168,17 +220,24 @@ pub struct LendingGuard;
 
 #[contractimpl]
 impl LendingGuard {
-    /// Return the guarded median only when Price Guard reports a valid, fresh Safe report.
-    /// A lending protocol can use this as a pre-trade or pre-liquidation check.
+    /// Return the pinned Testnet configuration so callers can verify it on-chain.
+    pub fn config(env: Env) -> ConsumerConfig {
+        pinned_config(&env)
+    }
+
+    /// Return the guarded median only when the pinned Price Guard reports a
+    /// valid, fresh Safe report. A lending protocol can use this as a pre-trade
+    /// or pre-liquidation check.
     pub fn safe_median(env: Env, price_guard: Address) -> Result<i128, ConsumerError> {
+        validate_price_guard(&env, &price_guard)?;
         let client = PriceGuardClient::new(&env, &price_guard);
         let report = client.guard_btc();
         median_if_safe(&env, &report)
     }
 
-    /// Return the guarded median using explicitly configured oracle contracts.
-    /// This allows the same consumer to be used with another Price Guard
-    /// deployment without changing the aggregation logic.
+    /// Return the guarded median using the explicitly pinned Testnet oracle
+    /// contracts. Any substituted guard or oracle address is rejected before
+    /// the external call.
     pub fn safe_median_with_oracles(
         env: Env,
         price_guard: Address,
@@ -186,6 +245,8 @@ impl LendingGuard {
         chainlink: Address,
         redstone: Address,
     ) -> Result<i128, ConsumerError> {
+        validate_price_guard(&env, &price_guard)?;
+        validate_oracles(&env, &reflector, &chainlink, &redstone)?;
         let client = PriceGuardClient::new(&env, &price_guard);
         let report = client.guard_btc_with_oracles(&reflector, &chainlink, &redstone);
         median_if_safe(&env, &report)

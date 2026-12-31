@@ -221,21 +221,22 @@
               <div><small>Function</small><strong>guard_btc()</strong></div>
               <div><small>Access</small><strong>Read-only simulation</strong></div>
               <div><small>Network</small><strong id="network">Testnet</strong></div>
-              <div><small>Thresholds</small><strong>1% dispersion · 2h max age</strong></div>
+              <div><small>Thresholds</small><strong id="threshold-label">1% dispersion · 2h max age</strong></div>
             </div>
             <div class="consumer-block">
               <div class="card-label">On-chain DeFi consumer</div>
               <code id="consumer-contract-id">LendingGuard ID will appear after deployment</code>
               <div class="consumer-result" id="consumer-result" data-status="loading">Checking LendingGuard.safe_median()…</div>
-              <div class="consumer-detail" id="consumer-detail">Simulates LendingGuard.safe_median() against the deployed Price Guard contract; returns the median only for Safe. No transaction is submitted.</div>
+              <div class="consumer-detail" id="consumer-detail">Simulates LendingGuard.safe_median() against the pinned Testnet Price Guard. Guard and oracle addresses are validated on-chain; no transaction is submitted.</div>
+              <div class="consumer-detail">Pinned configuration is available through LendingGuard.config(); <a href="/api/lending-guard?mode=oracles" style="color:#67e8f9">explicit-oracle simulation</a>.</div>
             </div>
             <div class="consumer-block">
               <div class="card-label">Real on-chain invocation evidence</div>
               <div class="consumer-detail">
-                Current hardened Testnet deployment:
+                Current pinned Testnet deployment:
                 <a href="https://stellar.expert/explorer/testnet/tx/3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc" target="_blank" rel="noopener noreferrer" style="color:#67e8f9">guard_btc() · Successful</a><br>
-                <a href="https://stellar.expert/explorer/testnet/tx/fb4a2450342211af205bae34e26d78da62da2037db718c776682dcad0f39a301" target="_blank" rel="noopener noreferrer" style="color:#67e8f9">safe_median() · Successful</a><br>
-                <a href="https://stellar.expert/explorer/testnet/tx/267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee" target="_blank" rel="noopener noreferrer" style="color:#67e8f9">safe_median_with_oracles() · Successful</a>
+                <a href="https://stellar.expert/explorer/testnet/tx/bd5e8caaf8112cd465ad96cc9a831dd8d0b938c8367403eb36000847937dbd31" target="_blank" rel="noopener noreferrer" style="color:#67e8f9">safe_median() · Successful</a><br>
+                <a href="https://stellar.expert/explorer/testnet/tx/f5670550ff94be4b79d9a815fce40a702d1e26368563db5738c6dfca6df65643" target="_blank" rel="noopener noreferrer" style="color:#67e8f9">safe_median_with_oracles() · Successful</a>
               </div>
             </div>
           </article>
@@ -299,10 +300,12 @@
       function renderConsumer(result) {
         const element = byId('consumer-result');
         const detail = byId('consumer-detail');
-        if (result.status === 'UnsafePrice') {
-          element.textContent = 'BLOCKED · UnsafePrice';
+        if (result.blocked) {
+          const labels = { UnsafePrice: 'UnsafePrice', InvalidReport: 'InvalidReport', InvalidAddress: 'InvalidAddress' };
+          const label = labels[result.status] || result.status || 'Blocked';
+          element.textContent = `BLOCKED · ${label}`;
           element.dataset.status = 'blocked';
-          detail.textContent = `Simulated LendingGuard rejection: ${result.error || 'UnsafePrice'}; no transaction was submitted.`;
+          detail.textContent = `Simulated LendingGuard rejection (${result.functionName || 'safe_median'}): ${result.error || label}; no transaction was submitted.`;
         } else if (result.status === 'Safe') {
           element.textContent = `SAFE · median ${formatPrice(result.medianPrice)}`;
           element.dataset.status = 'safe';
@@ -314,8 +317,10 @@
         }
       }
 
-      function render(data) {
+      function render(data, config) {
         const report = data.report;
+        const maxDeviationBps = Number(config?.maxDeviationBps || 100);
+        const maxAgeSeconds = Number(config?.maxAgeSeconds || 7200);
         const status = statusInfo(report.status);
         const statusElement = byId('status');
         statusElement.textContent = status.label;
@@ -326,11 +331,12 @@
         byId('median-criterion').textContent = formatPrice(report.median_price);
         byId('median-bar').style.width = '100%';
         const deviation = Number(report.deviation_bps || 0) / 100;
-        byId('deviation').textContent = `${deviation.toFixed(2)}% / 1.00% limit`;
-        byId('deviation-bar').style.width = `${Math.min(100, deviation * 100)}%`;
+        byId('deviation').textContent = `${deviation.toFixed(2)}% / ${(maxDeviationBps / 100).toFixed(2)}% limit`;
+        byId('deviation-bar').style.width = `${Math.min(100, (deviation / (maxDeviationBps / 100)) * 100)}%`;
         const oldestAge = Math.max(0, Number(report.checked_at || 0) - Number(report.oldest_timestamp || 0));
-        byId('freshness').textContent = `${(oldestAge / 60).toFixed(1)}m / 120m limit`;
-        byId('freshness-bar').style.width = `${Math.min(100, (oldestAge / 7200) * 100)}%`;
+        byId('freshness').textContent = `${(oldestAge / 60).toFixed(1)}m / ${(maxAgeSeconds / 60).toFixed(0)}m limit`;
+        byId('freshness-bar').style.width = `${Math.min(100, (oldestAge / maxAgeSeconds) * 100)}%`;
+        byId('threshold-label').textContent = `${(maxDeviationBps / 100).toFixed(2)}% dispersion · ${(maxAgeSeconds / 3600).toFixed(0)}h max age`;
         byId('updated').textContent = `updated ${new Date().toLocaleTimeString()}`;
         byId('contract-id').textContent = data.contractId;
         byId('network').textContent = data.network === 'testnet' ? 'Stellar Testnet' : data.network;
@@ -350,7 +356,7 @@
           ]);
           if (!config.contractId) throw new Error('Contract is not configured.');
           byId('consumer-contract-id').textContent = config.lendingGuardContractId || 'Not configured';
-          render(data);
+          render(data, config);
           renderConsumer(consumer);
         } catch (error) {
           const element = byId('error');

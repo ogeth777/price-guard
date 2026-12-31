@@ -21,9 +21,13 @@ for (const required of [
   '/api/lending-guard',
   'RPC simulation',
   'Real on-chain invocation evidence',
+  'pinned Testnet Price Guard',
+  'LendingGuard.config()',
+  'mode=oracles',
+  'InvalidAddress',
   '3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc',
-  'fb4a2450342211af205bae34e26d78da62da2037db718c776682dcad0f39a301',
-  '267e5167acd0fc75a022fa2f0a4dbda7acc13cb6a670b7acae1b81f08c5bd4ee',
+  'bd5e8caaf8112cd465ad96cc9a831dd8d0b938c8367403eb36000847937dbd31',
+  'f5670550ff94be4b79d9a815fce40a702d1e26368563db5738c6dfca6df65643',
 ]) {
   if (!html.includes(required)) {
     throw new Error(`Missing dashboard endpoint or disclosure: ${required}`);
