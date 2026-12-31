@@ -51,7 +51,7 @@
         color: var(--muted); background: rgba(255, 255, 255, 0.025); font-size: 12px;
       }
       .network-pill::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
-      .button { cursor: pointer; color: var(--text); transition: border-color 160ms, background 160ms, transform 160ms; }
+      .button { cursor: pointer; color: var(--text); text-decoration: none; transition: border-color 160ms, background 160ms, transform 160ms; }
       .button:hover { border-color: rgba(167, 139, 250, 0.6); background: rgba(167, 139, 250, 0.10); transform: translateY(-1px); }
       .button:disabled { cursor: wait; opacity: 0.55; transform: none; }
       .hero { padding: 66px 0 38px; display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 32px; align-items: end; }
@@ -148,6 +148,7 @@
           </div>
           <div class="nav-actions">
             <span class="network-pill">Stellar Testnet</span>
+            <a class="button" href="/offline.html">Offline fixture demo</a>
             <button class="button" id="refresh" type="button">Refresh RPC simulation</button>
           </div>
         </nav>
@@ -223,6 +224,7 @@
               <div><small>Network</small><strong id="network">Testnet</strong></div>
               <div><small>Thresholds</small><strong id="threshold-label">1% dispersion · 2h max age</strong></div>
             </div>
+            <div class="consumer-detail" id="config-verification">Checking on-chain config through RPC…</div>
             <div class="consumer-block">
               <div class="card-label">On-chain DeFi consumer</div>
               <code id="consumer-contract-id">LendingGuard ID will appear after deployment</code>
@@ -243,7 +245,7 @@
           </article>
         </section>
 
-        <div class="notice"><strong>MVP disclosure:</strong> this demo uses Stellar Testnet and public oracle deployments. Dashboard results are RPC simulations; no transaction is submitted by the dashboard. Separate real invocation links are shown in the contract card. If a public feed is delayed, the contract intentionally returns <strong>Stale</strong> rather than hiding it. This is a safety primitive, not investment advice or a production-ready lending protocol. Thresholds are visible in the contract report and can be tuned for a specific market.</div>
+        <div class="notice"><strong>MVP disclosure:</strong> this demo uses Stellar Testnet and public oracle deployments. Dashboard results are RPC simulations with <strong>submitted: false</strong>; no transaction is submitted by the dashboard. The config panel checks both deployed <code>config()</code> functions through RPC and reports mismatches or unavailable verification explicitly. Separate real invocation links are shown in the contract card. For a network-independent walkthrough of Safe, Stale, Dispersion, Invalid and malformed-Safe fixtures, open the <a href="/offline.html" style="color:#67e8f9">offline fixture demo</a> — it is synthetic and is not on-chain evidence. If a public feed is delayed, the contract intentionally returns <strong>Stale</strong> rather than hiding it. This is a safety primitive, not investment advice or a production-ready lending protocol.</div>
       </main>
       <footer>Price Guard · Stellar Hacks: Full Orbit · Open-source MVP</footer>
     </div>
@@ -295,7 +297,7 @@
           const age = escapeHtml(ageLabel(quote.timestamp, report.checked_at));
           return `<article class="card quote"><div class="quote-top"><span class="provider"><span class="provider-dot"></span>${provider}</span><span class="quote-age">${age}</span></div><div class="quote-price">${price}</div><div class="quote-meta">Source precision: ${sourceDecimals} decimals</div><div class="quote-source">Read directly from the provider contract on Stellar Testnet</div></article>`;
         }).join('');
-        byId('quote-count').textContent = `${quotes.length} live sources`;
+        byId('quote-count').textContent = `${quotes.length} oracle sources`;
       }
 
       function renderConsumer(result) {
@@ -338,6 +340,18 @@
         byId('freshness').textContent = `${(oldestAge / 60).toFixed(1)}m / ${(maxAgeSeconds / 60).toFixed(0)}m limit`;
         byId('freshness-bar').style.width = `${Math.min(100, (oldestAge / maxAgeSeconds) * 100)}%`;
         byId('threshold-label').textContent = `${(maxDeviationBps / 100).toFixed(2)}% dispersion · ${(maxAgeSeconds / 3600).toFixed(0)}h max age`;
+        const verification = config?.configVerification;
+        const verificationElement = byId('config-verification');
+        if (verification?.status === 'verified' && verification.matchesExpectedPins && verification.matchesExpectedThresholds) {
+          verificationElement.textContent = 'On-chain PriceGuard.config() and LendingGuard.config() verified through RPC · submitted: false';
+          verificationElement.style.color = '#6ee7b7';
+        } else if (verification?.status === 'mismatch') {
+          verificationElement.textContent = 'On-chain config differs from expected pins or thresholds — review required';
+          verificationElement.style.color = '#fb7185';
+        } else {
+          verificationElement.textContent = 'On-chain config check unavailable; displayed values are expected defaults, not verified RPC results';
+          verificationElement.style.color = '#fbbf24';
+        }
         byId('updated').textContent = `updated ${new Date().toLocaleTimeString()}`;
         byId('contract-id').textContent = data.contractId;
         byId('network').textContent = data.network === 'testnet' ? 'Stellar Testnet' : data.network;
@@ -361,9 +375,9 @@
           renderConsumer(consumer);
         } catch (error) {
           const element = byId('error');
-          element.textContent = `Live data unavailable: ${error.message} Start the included server and check the Testnet RPC connection.`;
+          element.innerHTML = `Live data unavailable: ${escapeHtml(error.message)}. <a href="/offline.html" style="color:#67e8f9">Open the disclosed offline fixture demo</a>, or start the included server and check the Testnet RPC connection.`;
           element.classList.add('visible');
-          byId('updated').textContent = 'RPC unavailable';
+          byId('updated').textContent = 'RPC unavailable · offline demo available';
         } finally {
           loading = false;
           byId('refresh').disabled = false;

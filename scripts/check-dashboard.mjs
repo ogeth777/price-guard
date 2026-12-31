@@ -2,13 +2,16 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const offlineHtml = readFileSync(new URL('../public/offline.html', import.meta.url), 'utf8');
+const server = readFileSync(new URL('../server.mjs', import.meta.url), 'utf8');
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]);
+const offlineScripts = [...offlineHtml.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map((match) => match[1]);
 
-if (scripts.length === 0) {
-  throw new Error('No inline dashboard script found.');
+if (scripts.length === 0 || offlineScripts.length === 0) {
+  throw new Error('Inline dashboard or offline demo script not found.');
 }
 
-for (const [index, source] of scripts.entries()) {
+for (const [index, source] of [...scripts, ...offlineScripts].entries()) {
   try {
     new vm.Script(source, { filename: `dashboard-inline-${index + 1}.js` });
   } catch (error) {
@@ -19,7 +22,10 @@ for (const [index, source] of scripts.entries()) {
 for (const required of [
   '/api/guard',
   '/api/lending-guard',
+  '/offline.html',
   'RPC simulation',
+  'configVerification',
+  'submitted: false',
   'Real on-chain invocation evidence',
   'pinned Testnet Price Guard',
   'LendingGuard.config()',
@@ -35,4 +41,24 @@ for (const required of [
   }
 }
 
-console.log(`Dashboard checks passed (${scripts.length} inline script).`);
+for (const required of [
+  'OFFLINE FIXTURE DEMO — NOT ON-CHAIN EVIDENCE',
+  'InvalidReport',
+  'UnsafePrice',
+  'Dispersion',
+  'Stale',
+  'Invalid',
+  'not a live feed',
+]) {
+  if (!offlineHtml.includes(required)) {
+    throw new Error(`Missing offline demo disclosure or scenario: ${required}`);
+  }
+}
+
+for (const required of ['simulateContract', 'readConfig', 'configVerification', 'submitted: false']) {
+  if (!server.includes(required)) {
+    throw new Error(`Missing server verification marker: ${required}`);
+  }
+}
+
+console.log(`Dashboard checks passed (${scripts.length + offlineScripts.length} inline scripts).`);

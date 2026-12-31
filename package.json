@@ -11,7 +11,7 @@
     "start": "node server.mjs",
     "dev": "node server.mjs",
     "test:contract": "cd contracts/price_guard && cargo test --workspace",
-    "check:dashboard": "node scripts/check-dashboard.mjs",
+    "check:dashboard": "node scripts/check-dashboard.mjs && node scripts/check-offline-demo.mjs && node scripts/check-config.mjs",
     "build:contract": "cd contracts/price_guard && stellar contract build",
     "build:vercel": "node --check server.mjs && node --check api/index.mjs"
   },

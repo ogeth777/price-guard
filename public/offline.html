@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Price Guard deterministic offline fixture demo — not on-chain evidence." />
+    <title>Price Guard · Offline fixture demo</title>
+    <style>
+      :root { color-scheme: dark; --bg:#090b14; --panel:#141828; --line:rgba(167,180,255,.18); --muted:#98a2c0; --text:#f3f5ff; --purple:#a78bfa; --cyan:#67e8f9; --green:#6ee7b7; --amber:#fbbf24; --red:#fb7185; }
+      * { box-sizing:border-box; }
+      body { margin:0; min-height:100vh; background:radial-gradient(circle at 15% -10%,rgba(124,92,246,.22),transparent 32rem),var(--bg); color:var(--text); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.5; }
+      a { color:var(--cyan); }
+      .shell { width:min(1080px,calc(100% - 40px)); margin:0 auto; }
+      header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:26px 0; }
+      .brand { font-weight:750; letter-spacing:-.02em; }
+      .brand small { display:block; color:var(--muted); font-size:11px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; }
+      .button { display:inline-block; border:1px solid var(--line); border-radius:999px; padding:8px 13px; color:var(--text); background:rgba(255,255,255,.03); font:inherit; font-size:12px; text-decoration:none; cursor:pointer; }
+      .button.active { border-color:var(--purple); background:rgba(167,139,250,.16); }
+      .hero { padding:48px 0 28px; }
+      .eyebrow { color:var(--purple); font-size:12px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; }
+      h1 { max-width:760px; margin:12px 0 16px; font-size:clamp(34px,5vw,58px); line-height:1.05; letter-spacing:-.05em; }
+      h1 span { color:var(--purple); }
+      h2 { margin:0 0 14px; font-size:21px; letter-spacing:-.025em; }
+      p { color:var(--muted); }
+      .notice { margin:0 0 22px; padding:15px 17px; border:1px solid rgba(251,191,36,.3); border-radius:13px; background:rgba(251,191,36,.07); color:#f3d58a; font-size:13px; }
+      .notice strong { color:#ffe3a3; }
+      .scenarios { display:flex; flex-wrap:wrap; gap:9px; margin:22px 0; }
+      .grid { display:grid; grid-template-columns:1.1fr .9fr; gap:18px; }
+      .card { padding:24px; border:1px solid var(--line); border-radius:18px; background:rgba(20,24,40,.9); }
+      .label { color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+      .status { display:inline-block; margin-top:18px; padding:7px 11px; border-radius:999px; background:rgba(255,255,255,.07); font-size:13px; font-weight:750; }
+      .status[data-status="Safe"] { color:var(--green); background:rgba(110,231,183,.1); }
+      .status[data-status="Stale"], .status[data-status="Dispersion"], .status[data-status="Invalid"], .status[data-status="UnsafePrice"], .status[data-status="InvalidReport"] { color:var(--amber); background:rgba(251,191,36,.1); }
+      .median { margin-top:24px; font-size:clamp(30px,5vw,46px); font-weight:760; letter-spacing:-.04em; }
+      .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:22px; }
+      .metric { padding:12px; border-radius:10px; background:rgba(255,255,255,.035); }
+      .metric small { display:block; color:var(--muted); font-size:11px; }
+      .metric strong { display:block; margin-top:4px; font-size:14px; }
+      .consumer { margin-top:18px; font-size:22px; font-weight:750; }
+      .detail { margin-top:10px; color:var(--muted); font-size:13px; }
+      .section-head { display:flex; align-items:end; justify-content:space-between; gap:14px; margin:34px 0 14px; }
+      .section-head span { color:var(--muted); font-size:12px; }
+      .quotes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+      .quote { padding:18px; }
+      .quote strong { display:block; margin-top:12px; font-size:21px; }
+      .quote small { color:var(--muted); }
+      .quote p { margin:8px 0 0; font-size:12px; overflow-wrap:anywhere; }
+      .info { margin-top:18px; }
+      .info ul { color:var(--muted); padding-left:20px; }
+      .info li + li { margin-top:8px; }
+      code { color:var(--cyan); overflow-wrap:anywhere; }
+      pre { padding:14px; overflow:auto; border:1px solid var(--line); border-radius:10px; background:rgba(0,0,0,.22); color:var(--cyan); font-size:12px; }
+      footer { padding:28px 0; color:var(--muted); font-size:12px; }
+      @media (max-width:760px) { .grid,.quotes { grid-template-columns:1fr; } .metrics { grid-template-columns:1fr; } header { align-items:flex-start; flex-direction:column; } }
+      @media (max-width:520px) { .shell { width:calc(100% - 24px); } .card { padding:19px; } }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand">Price Guard<small>Stellar oracle safety</small></div>
+        <a class="button" href="/">Open live RPC dashboard</a>
+      </header>
+      <main>
+        <section class="hero">
+          <div class="eyebrow">Deterministic fixture demo</div>
+          <h1>Safety rules,<br /><span>reproducible without RPC.</span></h1>
+          <p>Explore the expected guard and consumer outcomes for fixed inputs. This page is useful when public Testnet feeds or RPC are unavailable.</p>
+        </section>
+        <div class="notice" role="note"><strong>OFFLINE FIXTURE DEMO — NOT ON-CHAIN EVIDENCE.</strong> These are deterministic synthetic inputs and expected outcomes, not RPC simulations or submitted transactions. They do not replace the real Testnet transaction links below. The live dashboard remains the source for current RPC results.</div>
+        <div class="scenarios" aria-label="Fixture scenarios">
+          <button class="button active" type="button" data-scenario="safe">Safe</button>
+          <button class="button" type="button" data-scenario="stale">Stale</button>
+          <button class="button" type="button" data-scenario="dispersion">Dispersion</button>
+          <button class="button" type="button" data-scenario="invalid">Invalid</button>
+          <button class="button" type="button" data-scenario="malformed">Malformed Safe</button>
+        </div>
+        <section class="grid" aria-label="Fixture result">
+          <article class="card">
+            <div class="label">Guard report · fixed ledger timestamp</div>
+            <span class="status" id="status" data-status="Safe">Safe</span>
+            <div class="median" id="median">—</div>
+            <div class="metrics">
+              <div class="metric"><small>Median (8 decimals)</small><strong id="median-raw">—</strong></div>
+              <div class="metric"><small>Deviation</small><strong id="deviation">—</strong></div>
+              <div class="metric"><small>Oldest feed age</small><strong id="age">—</strong></div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="label">Expected LendingGuard outcome · fixture</div>
+            <div class="consumer" id="consumer">—</div>
+            <p class="detail" id="consumer-detail">Choose a scenario to inspect the expected result.</p>
+            <p class="detail">The malformed Safe fixture is intentionally inconsistent and should produce InvalidReport in the consumer validation logic.</p>
+          </article>
+        </section>
+        <div class="section-head"><h2>Fixture quotes</h2><span id="scenario-name">Safe</span></div>
+        <section class="quotes" id="quotes" aria-label="Fixture oracle quotes"></section>
+        <section class="card info">
+          <h2>What this demo proves — and what it does not</h2>
+          <ul>
+            <li>It makes the Safe, Stale, Dispersion and Invalid fixture cases easy to inspect without a wallet or network.</li>
+            <li>It shows the expected consumer outcome for those fixtures, including InvalidReport for a malformed Safe report.</li>
+            <li>It does <strong>not</strong> execute Soroban, prove a new on-chain transaction, or replace the Rust tests and real deployment evidence.</li>
+          </ul>
+          <p>Real contract tests:</p>
+          <pre>cd contracts/price_guard
+cargo test --workspace</pre>
+          <p>Current pinned contracts:</p>
+          <p><code>Price Guard: CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH</code><br /><code>LendingGuard: CDMFIOZ6GZYF7KHLDDJAFMWFMFQ4LYS4B2VAELGMW6TTZE6EWKTRKBHK</code></p>
+          <p>Real Testnet invocation evidence:</p>
+          <p><a href="https://stellar.expert/explorer/testnet/tx/3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696" target="_blank" rel="noopener noreferrer">guard_btc() · Successful</a><br /><a href="https://stellar.expert/explorer/testnet/tx/62990d62b7808ab7e4ceafc3129d20c1d7d0bf321869dcef68e001dd861e970e" target="_blank" rel="noopener noreferrer">safe_median() · Successful</a><br /><a href="https://stellar.expert/explorer/testnet/tx/436de224d31dff01ddeca9fb798de07f7c3f53e4575cda98f10cb00b8f0a694d" target="_blank" rel="noopener noreferrer">safe_median_with_oracles() · Successful</a></p>
+        </section>
+      </main>
+      <footer>Price Guard · Stellar Hacks: Full Orbit · Offline fixtures are disclosed synthetic data.</footer>
+    </div>
+    <script>
+      const NOW = 1800000000;
+      const MAX_AGE_SECONDS = 7200;
+      const MAX_DEVIATION_BPS = 100;
+      const providers = ['Reflector', 'Chainlink', 'RedStone'];
+      const sourceDecimals = [14, 18, 8];
+      const freshTimestamps = [NOW - 60, NOW - 120, NOW - 180];
+
+      function makeReport(prices, timestamps) {
+        const sorted = [...prices].sort((a, b) => a - b);
+        const minPrice = sorted[0];
+        const maxPrice = sorted[2];
+        const medianPrice = sorted[1];
+        const invalid = prices.some((price) => price <= 0);
+        const stale = timestamps.some((timestamp) => timestamp > NOW || NOW - timestamp > MAX_AGE_SECONDS);
+        const deviation = invalid || medianPrice <= 0 ? 0 : Math.floor(((maxPrice - minPrice) * 10000) / medianPrice);
+        const status = invalid ? 'Invalid' : stale ? 'Stale' : deviation > MAX_DEVIATION_BPS ? 'Dispersion' : 'Safe';
+        return {
+          asset: 'BTC',
+          quotes: prices.map((price, index) => ({ provider: providers[index], price, timestamp: timestamps[index], source_decimals: sourceDecimals[index] })),
+          median_price: medianPrice,
+          min_price: minPrice,
+          max_price: maxPrice,
+          deviation_bps: deviation,
+          max_deviation_bps: MAX_DEVIATION_BPS,
+          oldest_timestamp: Math.min(...timestamps),
+          newest_timestamp: Math.max(...timestamps),
+          checked_at: NOW,
+          max_age_seconds: MAX_AGE_SECONDS,
+          status,
+        };
+      }
+
+      const safe = makeReport([4800000000, 4810000000, 4790000000], freshTimestamps);
+      const scenarios = {
+        safe: { report: safe, consumer: { status: 'Safe', blocked: false, medianPrice: safe.median_price } },
+        stale: { report: makeReport([4800000000, 4810000000, 4790000000], [NOW - 60, NOW - 7201, NOW - 180]), consumer: { status: 'UnsafePrice', blocked: true } },
+        dispersion: { report: makeReport([4800000000, 4900000000, 4700000000], freshTimestamps), consumer: { status: 'UnsafePrice', blocked: true } },
+        invalid: { report: makeReport([0, 4800000000, 4800000000], freshTimestamps), consumer: { status: 'UnsafePrice', blocked: true } },
+        malformed: { report: { ...safe, median_price: safe.median_price + 1 }, consumer: { status: 'InvalidReport', blocked: true } },
+      };
+
+      function formatPrice(raw) {
+        const text = String(raw);
+        const padded = text.padStart(9, '0');
+        const whole = padded.slice(0, -8) || '0';
+        const fraction = padded.slice(-8).replace(/0+$/, '');
+        return `$${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction ? `.${fraction}` : ''}`;
+      }
+
+      function render(key) {
+        const scenario = scenarios[key];
+        const report = scenario.report;
+        const consumer = scenario.consumer;
+        document.querySelectorAll('[data-scenario]').forEach((button) => button.classList.toggle('active', button.dataset.scenario === key));
+        document.getElementById('scenario-name').textContent = key === 'malformed' ? 'Malformed Safe fixture' : key[0].toUpperCase() + key.slice(1);
+        const status = document.getElementById('status');
+        status.textContent = report.status;
+        status.dataset.status = report.status;
+        document.getElementById('median').textContent = formatPrice(report.median_price);
+        document.getElementById('median-raw').textContent = String(report.median_price);
+        document.getElementById('deviation').textContent = `${report.deviation_bps} bps / ${MAX_DEVIATION_BPS} bps limit`;
+        document.getElementById('age').textContent = `${Math.max(0, NOW - report.oldest_timestamp)}s / ${MAX_AGE_SECONDS}s limit`;
+        const consumerElement = document.getElementById('consumer');
+        consumerElement.textContent = consumer.blocked ? `BLOCKED · ${consumer.status}` : `SAFE · ${formatPrice(consumer.medianPrice)}`;
+        consumerElement.style.color = consumer.blocked ? 'var(--amber)' : 'var(--green)';
+        document.getElementById('consumer-detail').textContent = consumer.blocked
+          ? `Expected fixture outcome: ${consumer.status}. No Soroban call or transaction was made for this offline page.`
+          : `Expected fixture outcome: Safe median ${consumer.medianPrice}. No Soroban call or transaction was made for this offline page.`;
+        document.getElementById('quotes').innerHTML = report.quotes.map((quote) => `<article class="card quote"><span class="label">${quote.provider}</span><strong>${formatPrice(quote.price)}</strong><small>Source precision: ${quote.source_decimals} decimals</small><p>Timestamp: ${quote.timestamp}<br />Fixture input · not a live feed</p></article>`).join('');
+      }
+
+      document.querySelectorAll('[data-scenario]').forEach((button) => button.addEventListener('click', () => render(button.dataset.scenario)));
+      render('safe');
+    </script>
+  </body>
+</html>

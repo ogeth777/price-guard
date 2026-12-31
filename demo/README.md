@@ -1,6 +1,7 @@
 # Price Guard demo assets
 
 - `price-guard-demo.mp4` — captioned demo video generated from historical RPC snapshots; it is not a recording of a submitted transaction.
+- `public/offline.html` — deterministic Safe, Stale, Dispersion, Invalid and malformed-Safe fixture demo; explicitly synthetic and not RPC or on-chain evidence.
 - `safe-report.json` — earlier Stellar Testnet `guard_btc()` simulation with a `Safe` report.
 - `current-report.json` — historical Stellar Testnet simulation snapshot. The Chainlink feed was older than the MVP's 2-hour Testnet threshold, so that report was `Stale`.
 - `lending-guard-current.json` — historical `safe_median()` simulation snapshot; that unsafe report returned `UnsafePrice`.
@@ -19,7 +20,7 @@ The `safe-report.json`, `current-report.json` and `lending-guard-current.json` f
 
 `PriceGuard.config()` exposes pinned oracle addresses, output decimals, dispersion and freshness settings; `guard_btc_with_oracles()` rejects substituted oracle addresses with `InvalidOracle`. `LendingGuard.config()` exposes its pinned Price Guard and oracle addresses; both consumer methods reject substitutions with `InvalidAddress`. The consumer returns the median only for a valid, fresh `Safe` report, returns `UnsafePrice` for unsafe reports, rejects malformed Safe reports or non-pinned risk thresholds with `InvalidReport`, and enforces the pinned 100 bps / 7,200 second policy rather than trusting thresholds supplied in the report.
 
-The dashboard exposes the default consumer check as `GET /api/lending-guard` and the explicit-oracle simulation as `GET /api/lending-guard?mode=oracles`, both using RPC simulation. `/api/config` exposes the public contract and oracle configuration. No transaction is submitted by these endpoints; the separate real invocation evidence is in `onchain-current.json` and the historical `onchain-*.json` files.
+The dashboard exposes the default consumer check as `GET /api/lending-guard` and the explicit-oracle simulation as `GET /api/lending-guard?mode=oracles`, both using RPC simulation and including `submitted: false`. `/api/config` performs read-only RPC simulations of both deployed `config()` functions and reports `configVerification.status` (`verified`, `mismatch`, or `unavailable`) instead of presenting expected constants as verified data. No transaction is submitted by these endpoints; the separate real invocation evidence is in `onchain-current.json` and the historical `onchain-*.json` files. The `/offline.html` page is a separate synthetic fixture demo, not a replacement for these endpoints. Run `npm run check:dashboard` to validate dashboard markers and all five offline fixture scenarios.
 
 To regenerate the video:
 

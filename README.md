@@ -19,6 +19,8 @@ DeFi protocols need more than a single price feed. Price Guard provides a small,
 
 The project is deliberately scoped as a working MVP rather than an unfinished moonshot.
 
+For the target-user integration pattern and the required handling of `Safe`, `UnsafePrice`, `InvalidReport` and `InvalidAddress`, see [INTEGRATION.md](INTEGRATION.md).
+
 ## Live Testnet deployment
 
 - **Current pinned Price Guard contract:** `CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH`
@@ -67,7 +69,7 @@ Chainlink BTC/USD Feed ID (without `0x`):
 
 `LendingGuard.config()` returns the pinned Price Guard, Reflector, Chainlink and RedStone addresses. Both consumer methods validate those addresses before calling Price Guard; a mismatch returns `InvalidAddress`.
 
-The dashboard reads the same public configuration through `/api/config`. The explicit-oracle simulation is available at `/api/lending-guard?mode=oracles`; the default remains `/api/lending-guard`.
+The dashboard reads `/api/config`, which performs read-only RPC simulations of both `PriceGuard.config()` and `LendingGuard.config()` and reports `configVerification.status` as `verified`, `mismatch`, or `unavailable`. It does not submit transactions. All guard and consumer simulation responses include `submitted: false` and `source: "stellar-rpc-simulation"`. The explicit-oracle simulation is available at `/api/lending-guard?mode=oracles`; the default remains `/api/lending-guard`.
 
 These are Testnet pins, not a mainnet configuration. Changing them requires a new reviewed deployment and new invocation evidence.
 
@@ -101,16 +103,19 @@ The contract currently uses these MVP thresholds:
 
 ```text
 price-guard/
-├── .github/workflows/ci.yml     # Rust tests, Wasm build and dashboard checks
+├── .github/workflows/ci.yml     # Rust tests, Wasm build and dashboard/offline/config checks
 ├── contracts/price_guard/       # Rust/Soroban workspace
 │   └── contracts/
 │       ├── price_guard/         # aggregation and guard logic
 │       └── lending_guard/       # on-chain DeFi consumer example
+├── INTEGRATION.md               # target-user integration and error handling
 ├── api/index.mjs                # Vercel serverless handler
 ├── vercel.json                  # Vercel static + API routing
 ├── demo/                        # captioned MP4 and real RPC snapshots
-├── public/index.html            # self-contained dashboard (no CDN)
-├── server.mjs                   # Node HTTP server + Stellar RPC simulation
+├── public/index.html       # self-contained live RPC dashboard (no CDN)
+├── public/offline.html     # disclosed deterministic fixture demo (no RPC)
+├── scripts/                 # dashboard, offline fixture and config regression checks
+├── server.mjs                 # Node HTTP server + Stellar RPC simulation
 ├── package.json
 ├── package-lock.json
 └── .env.example
@@ -133,13 +138,15 @@ npm start
 
 Then open the local server URL shown in your terminal (by default port `3000`). The browser code uses relative `/api/...` URLs; it does not depend on a hardcoded localhost backend.
 
-To check the dashboard inline JavaScript and required API/disclosure markers:
+To check the dashboard inline JavaScript, required API/disclosure markers, all five offline fixture scenarios and config-verification regressions (including Soroban `u64` decoding):
 
 ```bash
 npm run check:dashboard
 ```
 
 A public Vercel deployment is available at **https://price-guard-dashboard.vercel.app**. It serves the same dashboard and live Testnet API, including `/api/lending-guard`.
+
+For a network-independent walkthrough, open **`/offline.html`** on the same dashboard (locally: `http://localhost:3000/offline.html`). It demonstrates Safe, Stale, Dispersion, Invalid and malformed-Safe fixtures with expected consumer outcomes. **The offline page is synthetic fixture data, not RPC or on-chain evidence.** The live dashboard and the real transaction links remain separate.
 
 ### Demo video
 
@@ -245,7 +252,7 @@ Before submitting to DoraHacks:
 2. Keep the source, `README.md`, tests and deployment references.
 3. Verify the contract ID and transaction hashes on Stellar Testnet.
 4. Make sure `How to run` / `npm start` works from a clean checkout.
-5. Add a live demo URL if available; a demo video is optional.
+5. Add a live demo URL if available; a demo video is optional. Keep `/offline.html` explicitly labeled as synthetic fixture data, not on-chain evidence.
 6. Submit before **January 1, 2027 at 12:00 UTC−5** (the DoraHacks countdown is authoritative).
 7. Review the [official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules), including eligibility and winner verification.
 

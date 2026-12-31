@@ -61,6 +61,52 @@ function jsonSafe(value) {
   return value;
 }
 
+function errorMessage(error) {
+  if (typeof error === 'string') return error;
+  if (error instanceof Error) return error.message;
+  try {
+    return JSON.stringify(error);
+  } catch {
+    return String(error);
+  }
+}
+
+function simulationMetadata(simulation) {
+  return {
+    latestLedger: simulation.latestLedger,
+    minResourceFee: simulation.minResourceFee,
+    submitted: false,
+    source: 'stellar-rpc-simulation',
+  };
+}
+
+async function simulateContract(contractId, method, args = []) {
+  const account = new Account(DUMMY_ACCOUNT, '0');
+  const contract = new Contract(contractId);
+  const transaction = new TransactionBuilder(account, {
+    fee: BASE_FEE,
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(contract.call(method, ...args))
+    .setTimeout(30)
+    .build();
+  return rpc.simulateTransaction(transaction);
+}
+
+function decodeSimulationResult(simulation) {
+  if (simulation.error) {
+    const error = new Error(`Stellar RPC simulation failed: ${errorMessage(simulation.error)}`);
+    error.code = 'RPC_SIMULATION_FAILED';
+    throw error;
+  }
+  if (!simulation.result?.retval) {
+    const error = new Error('Stellar RPC returned no contract result.');
+    error.code = 'EMPTY_SIMULATION_RESULT';
+    throw error;
+  }
+  return jsonSafe(scValToNative(simulation.result.retval));
+}
+
 async function readGuard() {
   if (!CONTRACT_ID) {
     const error = new Error('Price Guard contract is not configured yet.');
@@ -69,25 +115,8 @@ async function readGuard() {
     throw error;
   }
 
-  const account = new Account(DUMMY_ACCOUNT, '0');
-  const contract = new Contract(CONTRACT_ID);
-  const transaction = new TransactionBuilder(account, {
-    fee: BASE_FEE,
-    networkPassphrase: Networks.TESTNET,
-  })
-    .addOperation(contract.call('guard_btc'))
-    .setTimeout(30)
-    .build();
-
-  const simulation = await rpc.simulateTransaction(transaction);
-  if (simulation.error) {
-    throw new Error(`Stellar RPC simulation failed: ${simulation.error}`);
-  }
-  if (!simulation.result?.retval) {
-    throw new Error('Stellar RPC returned no contract result.');
-  }
-
-  const nativeReport = scValToNative(simulation.result.retval);
+  const simulation = await simulateContract(CONTRACT_ID, 'guard_btc');
+  const nativeReport = decodeSimulationResult(simulation);
   // Soroban enum values without fields are decoded as a one-item array by
   // scValToNative (for example ["Safe"]). Normalize that for API consumers.
   if (Array.isArray(nativeReport?.status) && nativeReport.status.length === 1) {
@@ -98,11 +127,10 @@ async function readGuard() {
     contractId: CONTRACT_ID,
     network: NETWORK,
     functionName: 'guard_btc',
-    simulation: {
-      latestLedger: simulation.latestLedger,
-      minResourceFee: simulation.minResourceFee,
-    },
-    report: jsonSafe(nativeReport),
+    submitted: false,
+    source: 'stellar-rpc-simulation',
+    simulation: simulationMetadata(simulation),
+    report: nativeReport,
   };
 }
 
@@ -114,68 +142,167 @@ async function readConsumer(withOracles = false) {
     throw error;
   }
 
-  const account = new Account(DUMMY_ACCOUNT, '0');
   const priceGuard = new Contract(CONTRACT_ID);
-  const consumer = new Contract(CONSUMER_CONTRACT_ID);
   const functionName = withOracles ? 'safe_median_with_oracles' : 'safe_median';
-  const operation = withOracles
-    ? consumer.call(
-        'safe_median_with_oracles',
+  const args = withOracles
+    ? [
         priceGuard.address().toScVal(),
         new Contract(ORACLE_CONTRACTS.reflector).address().toScVal(),
         new Contract(ORACLE_CONTRACTS.chainlink).address().toScVal(),
         new Contract(ORACLE_CONTRACTS.redstone).address().toScVal(),
-      )
-    : consumer.call('safe_median', priceGuard.address().toScVal());
-  const transaction = new TransactionBuilder(account, {
-    fee: BASE_FEE,
-    networkPassphrase: Networks.TESTNET,
-  })
-    .addOperation(operation)
-    .setTimeout(30)
-    .build();
-
-  const simulation = await rpc.simulateTransaction(transaction);
-  const simulationMetadata = {
-    latestLedger: simulation.latestLedger,
-    minResourceFee: simulation.minResourceFee,
-  };
+      ]
+    : [priceGuard.address().toScVal()];
+  const simulation = await simulateContract(CONSUMER_CONTRACT_ID, functionName, args);
+  const metadata = simulationMetadata(simulation);
+  const simulationError = simulation.error ? errorMessage(simulation.error) : '';
 
   // Unsafe reports and configuration/report errors are intended contract results,
   // not server failures. ConsumerError uses #1, #2 and #3 respectively.
-  const unsafePrice = simulation.error?.includes('Error(Contract, #1)');
-  const invalidReport = simulation.error?.includes('Error(Contract, #2)');
-  const invalidAddress = simulation.error?.includes('Error(Contract, #3)');
+  const unsafePrice = simulationError.includes('Error(Contract, #1)');
+  const invalidReport = simulationError.includes('Error(Contract, #2)');
+  const invalidAddress = simulationError.includes('Error(Contract, #3)');
   if (unsafePrice || invalidReport || invalidAddress) {
     return {
       contractId: CONSUMER_CONTRACT_ID,
       priceGuardId: CONTRACT_ID,
       network: NETWORK,
       functionName,
+      submitted: false,
+      source: 'stellar-rpc-simulation',
       status: invalidAddress ? 'InvalidAddress' : invalidReport ? 'InvalidReport' : 'UnsafePrice',
       blocked: true,
-      error: simulation.error,
-      simulation: simulationMetadata,
+      error: simulationError,
+      simulation: metadata,
     };
   }
-  if (simulation.error) {
-    throw new Error(`LendingGuard RPC simulation failed: ${simulation.error}`);
-  }
-  if (!simulation.result?.retval) {
-    throw new Error('Stellar RPC returned no LendingGuard contract result.');
-  }
 
-  const medianPrice = jsonSafe(scValToNative(simulation.result.retval));
+  const medianPrice = decodeSimulationResult(simulation);
   return {
     contractId: CONSUMER_CONTRACT_ID,
     priceGuardId: CONTRACT_ID,
     network: NETWORK,
     functionName,
+    submitted: false,
+    source: 'stellar-rpc-simulation',
     status: 'Safe',
     blocked: false,
     medianPrice,
-    simulation: simulationMetadata,
+    simulation: metadata,
   };
+}
+
+function expectedConfig() {
+  return {
+    contractId: CONTRACT_ID || null,
+    lendingGuardContractId: CONSUMER_CONTRACT_ID || null,
+    network: NETWORK,
+    functionName: 'guard_btc',
+    configFunctionName: 'config',
+    consumerFunctionName: 'safe_median',
+    consumerOracleFunctionName: 'safe_median_with_oracles',
+    pinnedAddresses: null,
+    outputDecimals: 8,
+    maxDeviationBps: 100,
+    maxAgeSeconds: 7200,
+    oracleContracts: { ...ORACLE_CONTRACTS },
+  };
+}
+
+export function verifyConfig(guard, consumer) {
+  const pinChecks = {
+    priceGuard: consumer.price_guard === CONTRACT_ID,
+    reflector:
+      guard.reflector === ORACLE_CONTRACTS.reflector
+      && consumer.reflector === ORACLE_CONTRACTS.reflector,
+    chainlink:
+      guard.chainlink === ORACLE_CONTRACTS.chainlink
+      && consumer.chainlink === ORACLE_CONTRACTS.chainlink,
+    redstone:
+      guard.redstone === ORACLE_CONTRACTS.redstone
+      && consumer.redstone === ORACLE_CONTRACTS.redstone,
+  };
+  const thresholdChecks = {
+    outputDecimals: Number(guard.output_decimals) === 8,
+    maxDeviationBps: Number(guard.max_deviation_bps) === 100,
+    maxAgeSeconds: Number(guard.max_age_seconds) === 7200,
+  };
+  const matchesExpectedPins = Object.values(pinChecks).every(Boolean);
+  const matchesExpectedThresholds = Object.values(thresholdChecks).every(Boolean);
+  return {
+    pinChecks,
+    thresholdChecks,
+    matchesExpectedPins,
+    matchesExpectedThresholds,
+    verified: matchesExpectedPins && matchesExpectedThresholds,
+  };
+}
+
+async function readConfig() {
+  const expected = expectedConfig();
+  if (!CONTRACT_ID || !CONSUMER_CONTRACT_ID) {
+    return {
+      ...expected,
+      configVerification: {
+        status: 'not_configured',
+        submitted: false,
+        error: 'Price Guard or LendingGuard contract is not configured.',
+      },
+    };
+  }
+
+  try {
+    const [guardSimulation, consumerSimulation] = await Promise.all([
+      simulateContract(CONTRACT_ID, 'config'),
+      simulateContract(CONSUMER_CONTRACT_ID, 'config'),
+    ]);
+    const guard = decodeSimulationResult(guardSimulation);
+    const consumer = decodeSimulationResult(consumerSimulation);
+    const {
+      pinChecks,
+      thresholdChecks,
+      matchesExpectedPins,
+      matchesExpectedThresholds,
+      verified,
+    } = verifyConfig(guard, consumer);
+
+    return {
+      ...expected,
+      pinnedAddresses: matchesExpectedPins,
+      outputDecimals: Number(guard.output_decimals ?? expected.outputDecimals),
+      maxDeviationBps: Number(guard.max_deviation_bps ?? expected.maxDeviationBps),
+      maxAgeSeconds: Number(guard.max_age_seconds ?? expected.maxAgeSeconds),
+      oracleContracts: {
+        reflector: guard.reflector ?? expected.oracleContracts.reflector,
+        chainlink: guard.chainlink ?? expected.oracleContracts.chainlink,
+        redstone: guard.redstone ?? expected.oracleContracts.redstone,
+      },
+      configVerification: {
+        status: verified ? 'verified' : 'mismatch',
+        submitted: false,
+        source: 'stellar-rpc-simulation',
+        matchesExpectedPins,
+        matchesExpectedThresholds,
+        checks: { ...pinChecks, ...thresholdChecks },
+        observed: {
+          priceGuard: guard,
+          lendingGuard: consumer,
+        },
+        simulation: {
+          priceGuard: simulationMetadata(guardSimulation),
+          lendingGuard: simulationMetadata(consumerSimulation),
+        },
+      },
+    };
+  } catch (error) {
+    return {
+      ...expected,
+      configVerification: {
+        status: 'unavailable',
+        submitted: false,
+        error: errorMessage(error),
+      },
+    };
+  }
 }
 
 function sendJson(response, statusCode, body) {
@@ -231,19 +358,19 @@ export async function handleRequest(request, response) {
     return;
   }
   if (url.pathname === '/api/config') {
-    sendJson(response, 200, {
-      contractId: CONTRACT_ID || null,
-      lendingGuardContractId: CONSUMER_CONTRACT_ID || null,
-      network: NETWORK,
-      functionName: 'guard_btc',
-      consumerFunctionName: 'safe_median',
-      consumerOracleFunctionName: 'safe_median_with_oracles',
-      pinnedAddresses: true,
-      outputDecimals: 8,
-      maxDeviationBps: 100,
-      maxAgeSeconds: 7200,
-      oracleContracts: ORACLE_CONTRACTS,
-    });
+    if (request.method !== 'GET') {
+      sendJson(response, 405, { error: 'Method not allowed' });
+      return;
+    }
+    try {
+      sendJson(response, 200, await readConfig());
+    } catch (error) {
+      console.error(error);
+      sendJson(response, error.statusCode || 502, {
+        error: error.message || 'Unable to read contract configuration',
+        code: error.code || 'CONFIG_ERROR',
+      });
+    }
     return;
   }
   if (url.pathname === '/api/guard') {

@@ -18,7 +18,7 @@ It normalizes each provider's decimal precision to 8 places, calculates the medi
 
 The included dashboard calls the deployed contract through Stellar RPC simulation, so judges can inspect the live report without a wallet or signature. `LendingGuard.safe_median()` and `safe_median_with_oracles()` provide on-chain consumer examples: they validate the pinned guard/oracle addresses, report structure, aggregation fields, ledger timestamp, freshness and pinned risk thresholds, and return the median only for a valid, fresh `Safe` report. They return `UnsafePrice` for unsafe reports, reject malformed Safe reports or non-pinned thresholds with `InvalidReport`, and reject substituted addresses with `InvalidAddress`. `LendingGuard.config()` exposes the Testnet pins.
 
-The repository includes Rust unit tests, provider interfaces, deployment transaction hashes, GitHub Actions CI, real RPC snapshots and a 30-second captioned demo video: `demo/price-guard-demo.mp4`.
+The repository includes Rust unit tests, provider interfaces, deployment transaction hashes, GitHub Actions CI, real RPC snapshots and a 30-second captioned demo video: `demo/price-guard-demo.mp4`. The dashboard's `/api/config` route performs read-only RPC verification of both deployed `config()` functions and exposes `configVerification.status`; simulation responses are marked `submitted: false`. A separate `/offline.html` page provides deterministic Safe, Stale, Dispersion, Invalid and malformed-Safe fixtures for judges when RPC is unavailable. The offline page is explicitly synthetic and is not on-chain evidence.
 
 **MVP scope:** Stellar Testnet, BTC/USD, 1% dispersion threshold and 2-hour Testnet freshness threshold. Public Testnet feeds can be delayed; a stale result is intentionally shown rather than hidden.
 
@@ -28,7 +28,7 @@ A lending protocol can be technically correct and still make an unsafe decision 
 
 The initial target user is a Soroban lending or trading protocol developer that needs a composable pre-trade safety check. The included LendingGuard contract demonstrates the integration pattern; it is not a complete lending protocol.
 
-The project focuses on a narrow, verifiable workflow:
+The project focuses on a narrow, verifiable workflow. `INTEGRATION.md` documents the target-user integration pattern and the required handling of Safe, UnsafePrice, InvalidReport and InvalidAddress:
 
 1. Read live on-chain prices from three providers.
 2. Normalize incompatible numeric formats.
@@ -51,8 +51,9 @@ The project focuses on a narrow, verifiable workflow:
 - LendingGuard creation transaction: `781d5e2055e0722cde9954d2569ae6c478be2ba456177a2a5076ab108ae7daa5`
 - Demo video: `demo/price-guard-demo.mp4`
 - Public dashboard: https://price-guard-dashboard.vercel.app
-- Local dashboard: run `npm install && npm start` in the repository.
-- Tests: `cd contracts/price_guard && cargo test --workspace`
+- Local dashboard: run `npm install && npm start` in the repository; open `/offline.html` for the disclosed fixture walkthrough.
+- Configuration verification: `GET /api/config` simulates both `config()` functions and reports whether pins and thresholds match; it does not submit a transaction.
+- Tests: `cd contracts/price_guard && cargo test --workspace`; dashboard, five offline fixture scenarios and config-verification regressions: `npm run check:dashboard`.
 
 ## 60-second demo script
 
@@ -66,14 +67,14 @@ The project focuses on a narrow, verifiable workflow:
 “It then checks dispersion and timestamp freshness. If a feed is stale or an outlier appears, the report says Stale or Dispersion instead of hiding the problem.”
 
 **40–50 seconds — verification**  
-“Open the dashboard and inspect the three quotes and the deployed Soroban contract ID. The dashboard uses RPC simulation; separate real Testnet invocation transactions for both contracts are listed in Judge verification.”
+“Open the dashboard and inspect the three quotes and the deployed Soroban contract ID. The dashboard uses RPC simulation; separate real Testnet invocation transactions for both contracts are listed in Judge verification. If RPC is unavailable, use the clearly labeled offline fixture page rather than inventing live data.”
 
 **50–60 seconds — scope**  
 “This is a focused Testnet MVP with unit tests and an explicit pinned-oracle entrypoint. The next step is a protocol-specific risk policy and a separately reviewed mainnet configuration.”
 
 ## Honest risks
 
-- Public Testnet oracle deployments can be delayed or unavailable.
+- Public Testnet oracle deployments can be delayed or unavailable. `/offline.html` is a disclosed fixture fallback, not a substitute for RPC or on-chain evidence.
 - The dashboard and demo use RPC simulation; they do not submit on-chain transactions. Separate real invocation transactions for both contracts are listed under **Judge verification**. LendingGuard is deployed consumer code, but its dashboard demo result is simulated.
 - LendingGuard pins the Testnet guard and oracle addresses and rejects mismatches with `InvalidAddress`. Other networks or protocol-specific configurations require a new reviewed deployment.
 - The 2-hour freshness threshold is a Testnet MVP setting, not a production risk recommendation.
