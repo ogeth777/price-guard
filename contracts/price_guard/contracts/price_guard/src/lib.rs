@@ -67,6 +67,17 @@ pub struct GuardReport {
     pub status: GuardStatus,
 }
 
+#[contracttype]
+#[derive(Debug, Clone, Eq, PartialEq)]
+pub struct OracleConfig {
+    pub reflector: Address,
+    pub chainlink: Address,
+    pub redstone: Address,
+    pub output_decimals: u32,
+    pub max_deviation_bps: u32,
+    pub max_age_seconds: u64,
+}
+
 #[contracterror]
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Ord, PartialOrd)]
 #[repr(u32)]
@@ -74,10 +85,44 @@ pub enum GuardError {
     MissingPrice = 1,
     InvalidQuoteCount = 2,
     NumericOverflow = 3,
+    InvalidOracle = 4,
+}
+
+fn pinned_oracle_config(env: &Env) -> OracleConfig {
+    OracleConfig {
+        reflector: Address::from_str(env, REFLECTOR_TESTNET),
+        chainlink: Address::from_str(env, CHAINLINK_TESTNET),
+        redstone: Address::from_str(env, REDSTONE_TESTNET_BTC),
+        output_decimals: OUTPUT_DECIMALS,
+        max_deviation_bps: MAX_DEVIATION_BPS,
+        max_age_seconds: MAX_AGE_SECONDS,
+    }
+}
+
+fn validate_oracle_addresses(
+    env: &Env,
+    reflector: &Address,
+    chainlink: &Address,
+    redstone: &Address,
+) -> Result<(), GuardError> {
+    let expected = pinned_oracle_config(env);
+    if reflector == &expected.reflector
+        && chainlink == &expected.chainlink
+        && redstone == &expected.redstone
+    {
+        Ok(())
+    } else {
+        Err(GuardError::InvalidOracle)
+    }
 }
 
 #[contractimpl]
 impl Contract {
+    /// Return the pinned Testnet oracle and risk configuration.
+    pub fn config(env: Env) -> OracleConfig {
+        pinned_oracle_config(&env)
+    }
+
     /// Guard BTC/USD using the public Testnet oracle deployments.
     ///
     /// This is a read-only function: callers simulate it and do not need to sign
@@ -89,14 +134,20 @@ impl Contract {
         Self::guard_btc_with_oracles(env, reflector, chainlink, redstone)
     }
 
-    /// Same guard with explicit oracle addresses, useful for mainnet configuration
-    /// and for verifying that the consumer is provider-agnostic.
+    /// Same guard with the explicitly pinned Testnet oracle addresses.
+    /// Substituted addresses are rejected before any oracle call. A different
+    /// network or protocol configuration requires a new reviewed deployment.
     pub fn guard_btc_with_oracles(
         env: Env,
         reflector: Address,
         chainlink: Address,
         redstone: Address,
     ) -> GuardReport {
+        validate_oracle_addresses(&env, &reflector, &chainlink, &redstone).unwrap_or_else(
+            |error| {
+                panic_with_error!(&env, error);
+            },
+        );
         let btc = Symbol::new(&env, "BTC");
         let reflector_asset = ReflectorAsset::Other(btc);
 

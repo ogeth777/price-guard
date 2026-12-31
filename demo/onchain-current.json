@@ -1,0 +1,132 @@
+{
+  "network": "testnet",
+  "note": "Current pinned Testnet deployment and real submitted transactions verified on Stellar Expert. Configuration and negative checks are read-only RPC simulations marked submitted=false. Dashboard API results are separate RPC simulations.",
+  "price_guard": {
+    "contract_id": "CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH",
+    "wasm_hash": "fdc80b09f0a123b5031fbe67bb4336ae0c372c4279bbd4a4bf1fc26926ad8fe2",
+    "wasm_upload_transaction_hash": "8c961f17b6ef29825af6eb12b1aebab553151c7bdb39cea5595f236633025636",
+    "wasm_upload_explorer_url": "https://stellar.expert/explorer/testnet/tx/8c961f17b6ef29825af6eb12b1aebab553151c7bdb39cea5595f236633025636",
+    "contract_creation_transaction_hash": "7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209",
+    "contract_creation_explorer_url": "https://stellar.expert/explorer/testnet/tx/7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209",
+    "wasm_upload": {
+      "status": "Successful",
+      "ledger": 6530615,
+      "processed_at_utc": "2026-12-31T00:25:37Z"
+    },
+    "contract_creation": {
+      "status": "Successful",
+      "ledger": 6530616,
+      "processed_at_utc": "2026-12-31T00:25:42Z"
+    },
+    "config": {
+      "reflector": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+      "chainlink": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
+      "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L",
+      "output_decimals": 8,
+      "max_deviation_bps": 100,
+      "max_age_seconds": 7200
+    },
+    "config_verification": {
+      "method": "RPC simulation",
+      "submitted": false,
+      "matches_contract_config": true
+    },
+    "invocations": [
+      {
+        "function": "guard_btc",
+        "transaction_hash": "3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696",
+        "status": "Successful",
+        "ledger": 6530625,
+        "processed_at_utc": "2026-12-31T00:26:27Z",
+        "result_status": "Safe",
+        "result_median_price": "5074748400000",
+        "result_min_price": "5029007616004",
+        "result_max_price": "5076397269848",
+        "deviation_bps": 93,
+        "checked_at": 1798676787,
+        "oldest_timestamp": 1798676700,
+        "newest_timestamp": 1798676774
+      },
+      {
+        "function": "guard_btc_with_oracles",
+        "transaction_hash": "afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596",
+        "status": "Successful",
+        "ledger": 6530626,
+        "processed_at_utc": "2026-12-31T00:26:32Z",
+        "result_status": "Safe",
+        "result_median_price": "5074748400000",
+        "result_min_price": "5029007616004",
+        "result_max_price": "5076397269848",
+        "deviation_bps": 93,
+        "checked_at": 1798676792,
+        "oldest_timestamp": 1798676700,
+        "newest_timestamp": 1798676774
+      }
+    ],
+    "negative_simulation": {
+      "function": "guard_btc_with_oracles",
+      "substituted_reflector": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
+      "error": "Error(Contract, #4)",
+      "result": "InvalidOracle",
+      "submitted": false
+    }
+  },
+  "lending_guard": {
+    "contract_id": "CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH",
+    "wasm_hash": "9fb14b459a8363982f31de88245d588be7f550328405396a6db2dcdab46bafdc",
+    "wasm_upload_transaction_hash": "6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd",
+    "wasm_upload_explorer_url": "https://stellar.expert/explorer/testnet/tx/6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd",
+    "contract_creation_transaction_hash": "fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3",
+    "contract_creation_explorer_url": "https://stellar.expert/explorer/testnet/tx/fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3",
+    "wasm_upload": {
+      "status": "Successful",
+      "ledger": 6530619,
+      "processed_at_utc": "2026-12-31T00:25:57Z"
+    },
+    "contract_creation": {
+      "status": "Successful",
+      "ledger": 6530621,
+      "processed_at_utc": "2026-12-31T00:26:07Z"
+    },
+    "config": {
+      "price_guard": "CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH",
+      "reflector": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+      "chainlink": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
+      "redstone": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L"
+    },
+    "config_verification": {
+      "method": "RPC simulation",
+      "submitted": false,
+      "matches_contract_config": true
+    },
+    "invocations": [
+      {
+        "function": "safe_median",
+        "transaction_hash": "3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f",
+        "status": "Successful",
+        "ledger": 6530627,
+        "processed_at_utc": "2026-12-31T00:26:37Z",
+        "result_median_price": "5074748400000"
+      },
+      {
+        "function": "safe_median_with_oracles",
+        "transaction_hash": "bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086",
+        "explorer_url": "https://stellar.expert/explorer/testnet/tx/bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086",
+        "status": "Successful",
+        "ledger": 6530628,
+        "processed_at_utc": "2026-12-31T00:26:42Z",
+        "result_median_price": "5074748400000"
+      }
+    ],
+    "negative_simulation": {
+      "function": "safe_median",
+      "substituted_price_guard": "CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM",
+      "error": "Error(Contract, #3)",
+      "result": "InvalidAddress",
+      "submitted": false
+    }
+  }
+}

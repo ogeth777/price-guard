@@ -15,34 +15,35 @@ DeFi protocols need more than a single price feed. Price Guard provides a small,
 - **Freshness checks** so stale data is not silently used.
 - **Dispersion checks** so an outlier cannot pass unnoticed.
 - **Precision normalization** for providers that use different decimal formats.
-- **Configurable aggregation entrypoint** for supplying other oracle addresses.
+- **Explicit pinned-oracle entrypoint** for reproducible configuration verification and rejection of substituted feeds.
 
 The project is deliberately scoped as a working MVP rather than an unfinished moonshot.
 
 ## Live Testnet deployment
 
-- **Current hardened Price Guard contract:** `CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM`
+- **Current pinned Price Guard contract:** `CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH`
 - **Network:** Stellar Testnet
-- **Read functions:** `guard_btc()` and `guard_btc_with_oracles(...)`; Chainlink decimals are read from the feed.
-- **Upload transaction:** [`838321b912f95a573996967742893d82535c4566b29e3bf896f2fdf667d4fb33`](https://stellar.expert/explorer/testnet/tx/838321b912f95a573996967742893d82535c4566b29e3bf896f2fdf667d4fb33)
-- **Contract creation transaction:** [`5445724d793f7b064e44f8b6ed49a0ca88504b994a537268dd22c04bcaffccab`](https://stellar.expert/explorer/testnet/tx/5445724d793f7b064e44f8b6ed49a0ca88504b994a537268dd22c04bcaffccab)
-- **Contract explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM)
-- **Current pinned LendingGuard consumer contract:** `CASLNJEWLJVW73JBFWXC43H5WPWR5XGLFIVJXEKP5R5F6TMWMSHFDB44`
+- **Read functions:** `config()`, `guard_btc()` and `guard_btc_with_oracles(...)`; the explicit method validates pinned oracle addresses, and Chainlink decimals are read from the feed.
+- **Upload transaction:** [`8c961f17b6ef29825af6eb12b1aebab553151c7bdb39cea5595f236633025636`](https://stellar.expert/explorer/testnet/tx/8c961f17b6ef29825af6eb12b1aebab553151c7bdb39cea5595f236633025636)
+- **Contract creation transaction:** [`7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209`](https://stellar.expert/explorer/testnet/tx/7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209)
+- **Contract explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH)
+- **Current pinned LendingGuard consumer contract:** `CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH`
 - **Consumer functions:** `config()`, `safe_median(price_guard)` and `safe_median_with_oracles(price_guard, reflector, chainlink, redstone)` — return the median only for a valid, fresh `Safe` report; unsafe reports return `UnsafePrice`, malformed Safe reports return `InvalidReport`, and substituted guard/oracle addresses return `InvalidAddress`.
-- **Current consumer upload transaction:** [`ad10aa1d803ec14c17e9d814d34598b95fd6982355e9c60fa5747dbef0af18d1`](https://stellar.expert/explorer/testnet/tx/ad10aa1d803ec14c17e9d814d34598b95fd6982355e9c60fa5747dbef0af18d1)
-- **Current consumer creation transaction:** [`9218730f486efa27c20a9c1eb116c6fa88070e12e603a304ed3155b115738f45`](https://stellar.expert/explorer/testnet/tx/9218730f486efa27c20a9c1eb116c6fa88070e12e603a304ed3155b115738f45)
-- **Current consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CASLNJEWLJVW73JBFWXC43H5WPWR5XGLFIVJXEKP5R5F6TMWMSHFDB44)
+- **Current consumer upload transaction:** [`6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd`](https://stellar.expert/explorer/testnet/tx/6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd)
+- **Current consumer creation transaction:** [`fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3`](https://stellar.expert/explorer/testnet/tx/fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3)
+- **Current consumer explorer:** [View on Stellar Expert](https://stellar.expert/explorer/testnet/contract/CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH)
 - Previous deployments and their invocation evidence are retained in [`demo/`](demo/).
 
-The current Price Guard and consumer creation transactions were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6529984` and LendingGuard in ledger `6530471`.
+The current Price Guard and consumer creation transactions were checked on Stellar Expert and are **Successful**: Price Guard in ledger `6530616` and LendingGuard in ledger `6530621`.
 
 ### Real invocation evidence
 
-- [Current Price Guard `guard_btc()` invocation](https://stellar.expert/explorer/testnet/tx/3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc): **Successful**, ledger `6529986`, returned `Safe` with feed-reported Chainlink decimals.
-- [Current pinned LendingGuard `safe_median()` invocation](https://stellar.expert/explorer/testnet/tx/bd5e8caaf8112cd465ad96cc9a831dd8d0b938c8367403eb36000847937dbd31): **Successful**, ledger `6530475`, returned median `4984090423439` after pinned-address and report validation through the default Price Guard entrypoint.
-- [Current pinned LendingGuard `safe_median_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/f5670550ff94be4b79d9a815fce40a702d1e26368563db5738c6dfca6df65643): **Successful**, ledger `6530477`, returned median `4984090423439` after pinned guard/oracle and report validation through the explicit-oracle entrypoint.
+- [Current Price Guard `guard_btc()` invocation](https://stellar.expert/explorer/testnet/tx/3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696): **Successful**, ledger `6530625`, returned `Safe` with median `5074748400000` and feed-reported Chainlink decimals.
+- [Current Price Guard `guard_btc_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596): **Successful**, ledger `6530626`, returned the same `Safe` median after pinned-oracle validation.
+- [Current pinned LendingGuard `safe_median()` invocation](https://stellar.expert/explorer/testnet/tx/3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f): **Successful**, ledger `6530627`, returned median `5074748400000` after pinned-address and report validation through the default Price Guard entrypoint.
+- [Current pinned LendingGuard `safe_median_with_oracles()` invocation](https://stellar.expert/explorer/testnet/tx/bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086): **Successful**, ledger `6530628`, returned median `5074748400000` after pinned guard/oracle and report validation through the explicit-oracle entrypoint.
 
-These are separate real submitted Testnet transactions. The dashboard itself still uses RPC simulation and does not submit transactions. Current machine-readable snapshots are in [`demo/onchain-guard-hardened.json`](demo/onchain-guard-hardened.json), [`demo/onchain-lending-guard-pinned-default.json`](demo/onchain-lending-guard-pinned-default.json), and [`demo/onchain-lending-guard-pinned-oracles.json`](demo/onchain-lending-guard-pinned-oracles.json); earlier snapshots remain in the same directory.
+These are separate real submitted Testnet transactions. The dashboard itself still uses RPC simulation and does not submit transactions. The current machine-readable manifest is [`demo/onchain-current.json`](demo/onchain-current.json); earlier snapshots remain in the same directory.
 
 The included Node server simulates `guard_btc()` through Stellar RPC. Simulation is read-only: it does not require a wallet, signature, or transaction fee.
 
@@ -60,7 +61,9 @@ Chainlink BTC/USD Feed ID (without `0x`):
 01a0b4d920000332000000000000000000000000000000000000000000000000
 ```
 
-### Pinned Testnet consumer configuration
+### Pinned Testnet contract configuration
+
+`PriceGuard.config()` returns the pinned Reflector, Chainlink and RedStone addresses plus output decimals, dispersion and freshness settings. `guard_btc_with_oracles()` rejects substituted oracle addresses with `InvalidOracle`.
 
 `LendingGuard.config()` returns the pinned Price Guard, Reflector, Chainlink and RedStone addresses. Both consumer methods validate those addresses before calling Price Guard; a mismatch returns `InvalidAddress`.
 
@@ -92,7 +95,7 @@ The contract currently uses these MVP thresholds:
 - Maximum data age: **7,200 seconds (2 hours)**. This is intentionally longer than a production market-data threshold because the public Testnet feeds have longer update heartbeats.
 - Output precision: **8 decimal places**.
 
-`guard_btc_with_oracles(...)` accepts explicit oracle addresses, so another deployment can supply mainnet addresses without changing the aggregation logic.
+`guard_btc_with_oracles(...)` accepts the three pinned Testnet oracle addresses and rejects substitutions. A different network or protocol configuration requires a new reviewed deployment.
 
 ## Repository layout
 
@@ -175,7 +178,7 @@ target/wasm32v1-none/release/lending_guard.wasm
 
 ### Deploy a different Testnet configuration
 
-Use your own Testnet identity. Do not paste private keys or seed phrases into the repository or chat. The shipped LendingGuard is intentionally pinned to the Price Guard and oracle IDs above. To use a different configuration, deploy Price Guard, update the four `*_TESTNET` constants in `contracts/lending_guard/src/lib.rs` to match that deployment and the oracle IDs, then rebuild and deploy LendingGuard. Do not simply override the server IDs.
+Use your own Testnet identity. Do not paste private keys or seed phrases into the repository or chat. The shipped contracts are intentionally pinned to the Testnet IDs above. To use a different configuration, review and update the Price Guard constants, deploy a new Price Guard, update the Price Guard and all four oracle/guard `*_TESTNET` constants in `contracts/lending_guard/src/lib.rs` to match that deployment, then rebuild and deploy both contracts. Do not simply override the server IDs.
 
 ```bash
 stellar keys generate deployer --network testnet
@@ -197,7 +200,7 @@ For the published configuration, inspect the read-only result with the CLI using
 
 ```bash
 stellar contract invoke \
-  --id CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM \
+  --id CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH \
   --source-account YOUR_TESTNET_PUBLIC_KEY \
   --network testnet \
   --send=no \

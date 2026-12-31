@@ -25,9 +25,10 @@ for (const required of [
   'LendingGuard.config()',
   'mode=oracles',
   'InvalidAddress',
-  '3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc',
-  'bd5e8caaf8112cd465ad96cc9a831dd8d0b938c8367403eb36000847937dbd31',
-  'f5670550ff94be4b79d9a815fce40a702d1e26368563db5738c6dfca6df65643',
+  '3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696',
+  'afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596',
+  '3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f',
+  'bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086',
 ]) {
   if (!html.includes(required)) {
     throw new Error(`Missing dashboard endpoint or disclosure: ${required}`);

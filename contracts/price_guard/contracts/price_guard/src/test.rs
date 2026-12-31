@@ -1,7 +1,7 @@
 #![cfg(test)]
 
 use super::*;
-use soroban_sdk::{vec, Env, Symbol};
+use soroban_sdk::{testutils::Address as _, vec, Address, Env, Symbol};
 
 fn quote(env: &Env, provider: &str, price: i128, timestamp: u64) -> PriceQuote {
     PriceQuote {
@@ -110,4 +110,44 @@ fn rejects_non_positive_prices() {
 
     let report = evaluate_quotes(&env, quotes, now, 100, 7_200);
     assert_eq!(report.status, GuardStatus::Invalid);
+}
+
+#[test]
+fn config_exposes_pinned_oracle_configuration() {
+    let env = Env::default();
+    let config = pinned_oracle_config(&env);
+
+    assert_eq!(config.reflector, Address::from_str(&env, REFLECTOR_TESTNET));
+    assert_eq!(config.chainlink, Address::from_str(&env, CHAINLINK_TESTNET));
+    assert_eq!(
+        config.redstone,
+        Address::from_str(&env, REDSTONE_TESTNET_BTC)
+    );
+    assert_eq!(config.output_decimals, OUTPUT_DECIMALS);
+    assert_eq!(config.max_deviation_bps, MAX_DEVIATION_BPS);
+    assert_eq!(config.max_age_seconds, MAX_AGE_SECONDS);
+}
+
+#[test]
+fn validates_pinned_oracle_addresses_and_rejects_substitutions() {
+    let env = Env::default();
+    let reflector = Address::from_str(&env, REFLECTOR_TESTNET);
+    let chainlink = Address::from_str(&env, CHAINLINK_TESTNET);
+    let redstone = Address::from_str(&env, REDSTONE_TESTNET_BTC);
+    assert_eq!(
+        validate_oracle_addresses(&env, &reflector, &chainlink, &redstone),
+        Ok(())
+    );
+
+    let cases = [
+        (Address::generate(&env), chainlink.clone(), redstone.clone()),
+        (reflector.clone(), Address::generate(&env), redstone.clone()),
+        (reflector, chainlink, Address::generate(&env)),
+    ];
+    for (reflector, chainlink, redstone) in cases {
+        assert_eq!(
+            validate_oracle_addresses(&env, &reflector, &chainlink, &redstone),
+            Err(GuardError::InvalidOracle)
+        );
+    }
 }

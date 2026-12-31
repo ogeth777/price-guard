@@ -4,9 +4,10 @@
 - `safe-report.json` — earlier Stellar Testnet `guard_btc()` simulation with a `Safe` report.
 - `current-report.json` — historical Stellar Testnet simulation snapshot. The Chainlink feed was older than the MVP's 2-hour Testnet threshold, so that report was `Stale`.
 - `lending-guard-current.json` — historical `safe_median()` simulation snapshot; that unsafe report returned `UnsafePrice`.
-- `onchain-guard-hardened.json` — current real submitted `guard_btc()` invocation and deployment hashes, Successful in ledger `6529986`, returned `Safe` with feed-reported Chainlink decimals.
-- `onchain-lending-guard-pinned-default.json` — current pinned LendingGuard deployment and real submitted `safe_median()` invocation, Successful in ledger `6530475`, returned median `4984090423439` after pinned-address and report validation. Includes the read-only `config()` result and a clearly marked negative-address simulation.
-- `onchain-lending-guard-pinned-oracles.json` — current pinned LendingGuard deployment and real submitted `safe_median_with_oracles()` invocation, Successful in ledger `6530477`, returned median `4984090423439` after pinned guard/oracle and report validation.
+- `onchain-current.json` — current pinned Price Guard and LendingGuard deployment manifest, on-chain configurations, and four real submitted invocations: `guard_btc()`, `guard_btc_with_oracles()`, `safe_median()`, and `safe_median_with_oracles()`. All four transactions are Successful on Stellar Expert in ledgers `6530625`–`6530628` and returned median `5074748400000` at submission time. Includes clearly marked negative simulations.
+- `onchain-guard-hardened.json` — historical previous Price Guard deployment and real `guard_btc()` invocation, Successful in ledger `6529986`.
+- `onchain-lending-guard-pinned-default.json` — historical previous pinned LendingGuard deployment and real `safe_median()` invocation, Successful in ledger `6530475`.
+- `onchain-lending-guard-pinned-oracles.json` — historical previous pinned LendingGuard deployment and real explicit-oracle invocation, Successful in ledger `6530477`.
 - `onchain-lending-guard-default-hardened.json` — historical previous hardened consumer deployment and real `safe_median()` invocation, Successful in ledger `6530090`.
 - `onchain-lending-guard-hardened.json` — historical previous hardened consumer deployment and real explicit-oracle invocation, Successful in ledger `6529990`.
 - `onchain-guard.json` — historical real submitted `guard_btc()` invocation, Successful in ledger `6529351`, returned `Safe`.
@@ -14,11 +15,11 @@
 - `onchain-lending-guard-with-oracles.json` — historical real submitted `safe_median_with_oracles()` invocation and deployment hashes, Successful in ledger `6529800`, returned median `4975663628416`.
 - `generate_demo.py` — reproducible video generator.
 
-The `safe-report.json`, `current-report.json` and `lending-guard-current.json` files are historical RPC simulation snapshots, not mocked prices. The transaction hashes in the `onchain-*.json` files identify separate real submitted Testnet transactions verified on Stellar Expert; the dashboard itself does not submit transactions. The `negative_simulation` object in the pinned default evidence is explicitly `submitted: false` and is not represented as an on-chain transaction. Testnet oracle data changes over time.
+The `safe-report.json`, `current-report.json` and `lending-guard-current.json` files are historical RPC simulation snapshots, not mocked prices. Transaction hashes in the `onchain-*.json` files identify separate real submitted Testnet transactions verified on Stellar Expert; the dashboard itself does not submit transactions. Negative `negative_simulation` objects are explicitly `submitted: false` and are not represented as on-chain transactions. Testnet oracle data changes over time.
 
-The pinned `LendingGuard` returns the median only for a valid, fresh `Safe` report; for `Stale`, `Dispersion`, or `Invalid`, it returns `UnsafePrice`, for a malformed Safe report it returns `InvalidReport`, and for substituted guard/oracle addresses it returns `InvalidAddress`. `LendingGuard.config()` exposes the Testnet pins.
+`PriceGuard.config()` exposes pinned oracle addresses, output decimals, dispersion and freshness settings; `guard_btc_with_oracles()` rejects substituted oracle addresses with `InvalidOracle`. `LendingGuard.config()` exposes its pinned Price Guard and oracle addresses; both consumer methods reject substitutions with `InvalidAddress`. The consumer returns the median only for a valid, fresh `Safe` report, returns `UnsafePrice` for unsafe reports and `InvalidReport` for malformed Safe reports.
 
-The dashboard exposes the default consumer check as `GET /api/lending-guard` and the explicit-oracle simulation as `GET /api/lending-guard?mode=oracles`, both using RPC simulation. `/api/config` exposes the public contract and oracle configuration. No transaction is submitted by these endpoints; the separate real invocation evidence is in the `onchain-*.json` files.
+The dashboard exposes the default consumer check as `GET /api/lending-guard` and the explicit-oracle simulation as `GET /api/lending-guard?mode=oracles`, both using RPC simulation. `/api/config` exposes the public contract and oracle configuration. No transaction is submitted by these endpoints; the separate real invocation evidence is in `onchain-current.json` and the historical `onchain-*.json` files.
 
 To regenerate the video:
 

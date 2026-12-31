@@ -37,17 +37,18 @@ The project focuses on a narrow, verifiable workflow:
 
 ## Judge verification
 
-- Current hardened Price Guard contract: `CCXTBREDHR2SRDXJ3JNDOTVASE4PQNPNSTSX6YDIJ6VBSZKC2BWPASBM`
-- Current pinned LendingGuard consumer contract: `CASLNJEWLJVW73JBFWXC43H5WPWR5XGLFIVJXEKP5R5F6TMWMSHFDB44`
+- Current pinned Price Guard contract: `CCI54PCZUTMUYYOOVWDUI4NR2EETRHYX44ESASJYNVQS7VKDQVCDNAAH`
+- Current pinned LendingGuard consumer contract: `CC32M3MH2SHDLHXKJGPU24TSWS4D4VOXN5R6ULTB4R6NNRGFVT43PGTH`
 - Network: Stellar Testnet
-- Real Price Guard invocation: [transaction `3786ce9b…b5cc`](https://stellar.expert/explorer/testnet/tx/3786ce9be8e01f1dd03aa551d8f64097317408db11b2212e7779da2bf531b5cc), Successful in ledger `6529986`, returned `Safe`
-- Real pinned LendingGuard `safe_median()` invocation: [transaction `bd5e8caa…d31`](https://stellar.expert/explorer/testnet/tx/bd5e8caaf8112cd465ad96cc9a831dd8d0b938c8367403eb36000847937dbd31), Successful in ledger `6530475`, returned median `4984090423439`
-- Real pinned LendingGuard `safe_median_with_oracles()` invocation: [transaction `f5670550…643`](https://stellar.expert/explorer/testnet/tx/f5670550ff94be4b79d9a815fce40a702d1e26368563db5738c6dfca6df65643), Successful in ledger `6530477`, returned median `4984090423439`
-- Functions: `config()`, `guard_btc()`, `guard_btc_with_oracles(...)`, `safe_median(price_guard)`, and `safe_median_with_oracles(...)`
-- Price Guard upload transaction: `838321b912f95a573996967742893d82535c4566b29e3bf896f2fdf667d4fb33`
-- Price Guard creation transaction: `5445724d793f7b064e44f8b6ed49a0ca88504b994a537268dd22c04bcaffccab`
-- LendingGuard upload transaction: `ad10aa1d803ec14c17e9d814d34598b95fd6982355e9c60fa5747dbef0af18d1`
-- LendingGuard creation transaction: `9218730f486efa27c20a9c1eb116c6fa88070e12e603a304ed3155b115738f45`
+- Real Price Guard `guard_btc()` invocation: [transaction `3c4bf652…696`](https://stellar.expert/explorer/testnet/tx/3c4bf652370e71d8097ed4f1f83c94ed9a08ff41fa5aa1e2ef9701c113347696), Successful in ledger `6530625`, returned `Safe` with median `5074748400000`
+- Real Price Guard `guard_btc_with_oracles()` invocation: [transaction `afbb28ae…596`](https://stellar.expert/explorer/testnet/tx/afbb28ae0e1dfb0dde373aa2bab95ac18ab6f380e3156b061b27c1817eea5596), Successful in ledger `6530626`, returned the same `Safe` median after pinned-oracle validation
+- Real pinned LendingGuard `safe_median()` invocation: [transaction `3f0a1dc6…03f`](https://stellar.expert/explorer/testnet/tx/3f0a1dc68bb7b3348fd3f83b59da9e7f4caff56662b481ca7f7abaee911bb03f), Successful in ledger `6530627`, returned median `5074748400000`
+- Real pinned LendingGuard `safe_median_with_oracles()` invocation: [transaction `bfeb981a…086`](https://stellar.expert/explorer/testnet/tx/bfeb981a5cd11978a9c31bff176970f0f3a4d19aa5333cfb4dbd85709f239086), Successful in ledger `6530628`, returned median `5074748400000`
+- Functions: `PriceGuard.config()`, `LendingGuard.config()`, `guard_btc()`, `guard_btc_with_oracles(...)`, `safe_median(price_guard)`, and `safe_median_with_oracles(...)`
+- Price Guard upload transaction: `8c961f17b6ef29825af6eb12b1aebab553151c7bdb39cea5595f236633025636`
+- Price Guard creation transaction: `7075d7cf0699e444b92478f5693d2c3e1b06b1779b03e70d122c37d9f4613209`
+- LendingGuard upload transaction: `6c49b390a9de414eb5680e24fa71ba3400589ebddf9741b05dd7295932952bdd`
+- LendingGuard creation transaction: `fc0c760829e75a3c8672cb173a5f55e431bdbebd49502bdf306445a353ea61c3`
 - Demo video: `demo/price-guard-demo.mp4`
 - Public dashboard: https://price-guard-dashboard.vercel.app
 - Local dashboard: run `npm install && npm start` in the repository.
@@ -68,7 +69,7 @@ The project focuses on a narrow, verifiable workflow:
 “Open the dashboard and inspect the three quotes and the deployed Soroban contract ID. The dashboard uses RPC simulation; separate real Testnet invocation transactions for both contracts are listed in Judge verification.”
 
 **50–60 seconds — scope**  
-“This is a focused Testnet MVP with unit tests and a configurable aggregation entrypoint. The next step is a protocol-specific risk policy and mainnet configuration.”
+“This is a focused Testnet MVP with unit tests and an explicit pinned-oracle entrypoint. The next step is a protocol-specific risk policy and a separately reviewed mainnet configuration.”
 
 ## Honest risks
 
